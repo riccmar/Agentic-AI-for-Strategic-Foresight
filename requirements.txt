@@ -1,0 +1,5 @@
+# Install inside the Conda environment defined in `environment.yml`
+
+# Agent framework and LLM API calls
+plurals
+litellm
