@@ -8,11 +8,14 @@ Thesis project of Agentic AI for Strategic Foresight.
 Agentic-AI-for-Strategic-Foresight/
 ├── config/
 │   ├── scenarios.json            # Scenario identifiers and descriptions
-│   └── stakeholder_sets.json     # Stakeholder-set definitions for each scenario
+│   └── stakeholder_sets.json      # Stakeholder-set definitions for each scenario
 ├── src/
 │   └── scripts/
 │       ├── setup_tasks.ipynb     # Task configuration notebook
-│       └── generation_tasks.csv  # Generation tasks exported by the notebook
+│       ├── generation_tasks.csv  # Generation tasks exported by the notebook
+│       ├── 01_generation.py      # Generation runner placeholder
+│       ├── 02_scoring.py         # Scoring runner placeholder
+│       └── 03_deduplication.py   # Deduplication runner placeholder
 ├── .gitignore
 ├── environment.yml   # Conda environment definition
 ├── requirements.txt  # External Python dependencies
