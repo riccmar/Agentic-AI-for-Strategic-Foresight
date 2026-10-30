@@ -3,3 +3,10 @@
 # Agent framework and LLM API calls
 plurals
 litellm
+
+# Task configuration and CSV files
+pandas
+
+# Notebook interface and Python kernel
+jupyterlab
+ipykernel
