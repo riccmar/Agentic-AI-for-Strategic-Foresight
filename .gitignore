@@ -25,3 +25,9 @@ tempCodeRunnerFile.py
 
 # Project map
 PROJECT_MAP.md
+
+# Local agent instructions
+/AGENTS.md
+
+# Local data
+data/runs/

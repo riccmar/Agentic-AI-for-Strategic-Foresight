@@ -1,0 +1,15 @@
+{
+  "agent_task": [
+    "Brainstorm potential risks arising from the given scenario.",
+    "Use your stakeholder perspective to identify multiple distinct risks, including possible effects on other stakeholders and wider society.",
+    "For each risk, give a short title and a brief explanation of how the harm could arise and who could be affected.",
+    "Describe possible harms without presenting them as established facts.",
+    "Keep any assumptions explicit, since no location or time horizon is specified."
+  ],
+  "agent_format": [
+    "Write in English and return a numbered list of risks."
+  ],
+  "agent_input": [
+    "This is the scenario:"
+  ]
+}
