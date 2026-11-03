@@ -3,8 +3,8 @@
 Master's thesis project on agentic AI for strategic foresight.
 
 The current implementation creates stakeholder agents with Plurals and generates
-candidate risks through independent brainstorming. Futures Wheel expansion,
-scoring, deduplication, and results analysis are planned for later work.
+candidate risks through independent brainstorming.
+
 
 ## Repository structure
 
@@ -14,18 +14,27 @@ Agentic-AI-for-Strategic-Foresight/
 │   ├── scenarios.json            # Scenario identifiers and descriptions
 │   ├── stakeholder_sets.json     # Stakeholder-set definitions for each scenario
 │   └── runs/
-│       ├── generation/           # One <savename>.json per completed generation run
+│       ├── generation/           # Completed runs grouped by generation method
+│       │   ├── brainstorming/    # Direct risk brainstorming results
+│       │   └── futures_wheel/    # Future wheel results
 │       └── usage.jsonl           # Request usage and cost log, created during runs
 ├── src/
-│   ├── prompts/
-│   │   └── generation_prompts.json  # Brainstorming task, format, and input prompts
+│   ├── brainstorming/
+│   │   ├── __init__.py           # Brainstorming package
+│   │   ├── method.py             # Independent risk generation and response parsing
+│   │   └── prompts.json          # Brainstorming task, format, and input prompts
+│   ├── futures_wheel/
+│   │   ├── __init__.py           # Futures Wheel package
+│   │   ├── method.py             # Placeholder for three-layer generation
+│   │   └── prompts.json          # Empty placeholder for consequence-generation prompts
 │   └── scripts/
+│       ├── __init__.py           # Shared scripts package
 │       ├── 01_generation.py      # Defines generation tasks and runs the generation method
-│       ├── generation_method.py  # Loads factors, runs agents, and saves responses
+│       ├── generation_method.py  # Selects the method, monitors usage, and saves results
 │       ├── usage_monitor.py      # Shared token usage and estimated cost monitor
 │       ├── api_keys.py           # Shared API key loader
-│       └── utils.py              # Shared factor/prompt loaders and risk parser
-
+│       └── utils.py              # Shared factor and prompt loaders
+│
 ├── .gitignore
 ├── keys.json         # Local API keys, ignored by Git
 ├── environment.yml   # Conda environment definition
@@ -39,21 +48,24 @@ Agentic-AI-for-Strategic-Foresight/
 ### Generation tasks
 
 With the environment active and `keys.json` configured, edit `GENERATION_TASKS` in
-`src/scripts/01_generation.py` to select the scenario, stakeholder set, model,
-temperature, and number of repetitions (`n_runs`). Run from `src/scripts/`:
+`src/scripts/01_generation.py` to select the method, scenario, stakeholder set,
+model, temperature, and number of repetitions (`n_runs`). \
+Run as a module from `src/`:
 
 ```sh
-python 01_generation.py
+python -m scripts.01_generation
 ```
 
 Set `repeat=False` to skip repetitions that already have a result for the same task
-name and run number. Set `repeat=True` to execute them again with a new timestamp.
+name, run number, and method. Set `repeat=True` to execute them again with a new timestamp.
 Changing task parameters alone does not invalidate existing results.
 
-Results are saved in `data/runs/generation/` as `<task_name>_run<number>_<timestamp>.json`. 
-Each file contains the task name, scenario, stakeholder set, model settings, prompt,
+New results are saved in `data/runs/generation/<method>/` as
+`<task_name>_run<number>_<timestamp>.json`. Method folders are created when saving.
+Each file contains the task name, method, scenario, stakeholder set, model settings, prompt,
 and per-agent system instructions, usage, and a `risks` list. Each risk has
 `risk-id`, `systemic-risk`, and `significant-impact` fields. 
+
 
 ## Environment setup
 
@@ -76,6 +88,7 @@ Check installed dependency consistency with:
 ```sh
 python -m pip check
 ```
+
 
 ## API keys
 
