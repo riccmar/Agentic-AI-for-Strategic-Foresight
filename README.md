@@ -24,7 +24,7 @@ Agentic-AI-for-Strategic-Foresight/
 │       ├── generation_method.py  # Loads factors, runs agents, and saves responses
 │       ├── usage_monitor.py      # Shared token usage and estimated cost monitor
 │       ├── api_keys.py           # Shared API key loader
-│       └── utils.py              # Shared factor and prompt loaders
+│       └── utils.py              # Shared factor/prompt loaders and risk parser
 
 ├── .gitignore
 ├── keys.json         # Local API keys, ignored by Git
@@ -51,8 +51,9 @@ name and run number. Set `repeat=True` to execute them again with a new timestam
 Changing task parameters alone does not invalidate existing results.
 
 Results are saved in `data/runs/generation/` as `<task_name>_run<number>_<timestamp>.json`. 
-Each file contains the task name, scenario, stakeholder set, model settings, prompt, and all stakeholder responses.
-
+Each file contains the task name, scenario, stakeholder set, model settings, prompt,
+and per-agent system instructions, usage, and a `risks` list. Each risk has
+`risk-id`, `systemic-risk`, and `significant-impact` fields. 
 
 ## Environment setup
 

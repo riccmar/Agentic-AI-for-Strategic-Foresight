@@ -1,13 +1,25 @@
 {
   "agent_task": [
-    "Brainstorm potential risks arising from the given scenario.",
-    "Use your stakeholder perspective to identify multiple distinct risks, including possible effects on other stakeholders and wider society.",
-    "For each risk, give a short title and a brief explanation of how the harm could arise and who could be affected.",
-    "Describe possible harms without presenting them as established facts.",
+    "Your task is to brainstorm and list multiple distinct potential systemic risks arising from the given scenario.",
+    "Identify the systemic risk and significant impact according to this relationship:",
+    "'Given [scenario], the risk is that [systemic-risk], potentially leading to [significant-impact].'",
+    "The [systemic-risk] and [significant-impact] need to be easily understandable phrases.",
+    "Focus on a single significant impact for every systemic risk, avoid enumerations.",  
+    "List multiple systemic risks.",
+    "Systemic risk means a risk that has a significant impact on international markets due to its reach,", 
+    "or due to actual or reasonably foreseeable effects on", 
+    "public health, safety, public security, fundamental rights, or the society as a whole,", 
+    "that can be propagated at scale across the value chain.",
+    "Describe risks and impacts as possibilities rather than established facts.",
     "Keep any assumptions explicit, since no location or time horizon is specified."
   ],
   "agent_format": [
-    "Write in English and return a numbered list of risks."
+    "Write in English and format your response as JSONL, with one complete JSON object per line and one systemic risk per object.",
+    "Each entry must contain exactly these keys: 'risk-id' for an integer identifier, 'systemic-risk' for a self-contained description of the potential systemic disruption and how it could arise, and 'significant-impact' for its single significant negative outcome and who could be affected.",
+    "In the JSON object, put only the text filling [systemic-risk] in the 'systemic-risk' field and only the text filling [significant-impact] in the 'significant-impact' field. Do not include the complete template sentence.",
+    "Number the risks consecutively from 1 within your response.",
+    "Include any necessary assumptions in the relevant systemic-risk or significant-impact field.",
+    "Return only the requested JSONL, without an enclosing array, commas between objects, Markdown code fences, or introductory or closing text."
   ],
   "agent_input": [
     "This is the scenario:"

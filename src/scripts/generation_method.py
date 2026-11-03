@@ -5,7 +5,7 @@ from plurals.agent import Agent
 from plurals.deliberation import Ensemble
 
 from usage_monitor import AgentUsageCallback, UsageMonitor
-from utils import load_factors, load_prompts
+from utils import load_factors, load_prompts, parse_risks
 
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -46,11 +46,15 @@ def process_responses(agents, factors, usage_monitor):
     for stakeholder_id, agent in agents.items():
         if not agent.responses or not agent.responses[-1]:
             raise RuntimeError(f'No response from {stakeholder_id}; run was not saved.')
-        
+
+        try:
+            risks = parse_risks(agent.responses[-1])
+        except ValueError as error:
+            raise RuntimeError(f'Invalid risks from {stakeholder_id}; run was not saved. {error}') from error
+
         agent_responses[stakeholder_id] = {
-            **factors['stakeholders'][stakeholder_id],
             'system_instructions': agent.system_instructions,
-            'response': agent.responses[-1],
+            'risks': risks,
             'usage': usage_monitor.summary(stakeholder_id),
         }
 
@@ -60,10 +64,12 @@ def process_responses(agents, factors, usage_monitor):
 def save_responses(result, savename):
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     output_path = RUNS_DIR / f'{savename}.json'
+
     # Publish the final file after the full result has been written successfully.
     temporary_path = output_path.with_suffix('.json.tmp')
     temporary_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding='utf-8')
     temporary_path.replace(output_path)
+    
     print(f'Saved {output_path}')
 
 

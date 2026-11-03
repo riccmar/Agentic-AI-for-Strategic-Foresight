@@ -35,6 +35,8 @@ def main():
             raise ValueError(f'{task_name}: missing fields {sorted(missing_fields)}.')
 
         for i in range(task['n_runs']):
+            print(f'--- TASK: {task_name} RUN: {i+1} ---')
+            
             savename = f'{task_name}_run{i + 1}_{execution_timestamp}'.replace('/', '-')
             
             existing_run = any(RUNS_DIR.glob(f'{task_name}_run{i + 1}_*.json'))
@@ -48,6 +50,8 @@ def main():
                 task['model'], task['temperature'], 
                 savename,
             )
+
+            print()
 
 
 if __name__ == '__main__':
