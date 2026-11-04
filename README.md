@@ -2,8 +2,8 @@
 
 Master's thesis project on agentic AI for strategic foresight.
 
-The current implementation creates stakeholder agents with Plurals and generates
-candidate risks through independent brainstorming.
+The current implementation creates stakeholder agents with Plurals and supports
+independent consequence brainstorming and the three-round Futures Wheel.
 
 
 ## Repository structure
@@ -14,19 +14,19 @@ Agentic-AI-for-Strategic-Foresight/
 │   ├── scenarios.json            # Scenario identifiers and descriptions
 │   ├── stakeholder_sets.json     # Stakeholder-set definitions for each scenario
 │   └── runs/
-│       ├── generation/           # Completed runs grouped by generation method
-│       │   ├── brainstorming/    # Direct risk brainstorming results
-│       │   └── futures_wheel/    # Future wheel results
+│       ├── generation/           # Generation results grouped by method
+│       │   ├── brainstorming/    # Direct consequence brainstorming results
+│       │   └── futures_wheel/    # Completed wheels; round snapshots in incomplete/
 │       └── usage.jsonl           # Request usage and cost log, created during runs
 ├── src/
 │   ├── brainstorming/
 │   │   ├── __init__.py           # Brainstorming package
-│   │   ├── method.py             # Independent risk generation and response parsing
+│   │   ├── method.py             # Independent consequence generation and response parsing
 │   │   └── prompts.json          # Brainstorming task, format, and input prompts
 │   ├── futures_wheel/
 │   │   ├── __init__.py           # Futures Wheel package
-│   │   ├── method.py             # Placeholder for three-layer generation
-│   │   └── prompts.json          # Empty placeholder for consequence-generation prompts
+│   │   ├── method.py             # Three-round generation and JSONL validation
+│   │   └── prompts.json          # Task, format, and input prompts for each round
 │   └── scripts/
 │       ├── __init__.py           # Shared scripts package
 │       ├── 01_generation.py      # Defines generation tasks and runs the generation method
@@ -48,23 +48,38 @@ Agentic-AI-for-Strategic-Foresight/
 ### Generation tasks
 
 With the environment active and `keys.json` configured, edit `GENERATION_TASKS` in
-`src/scripts/01_generation.py` to select the method, scenario, stakeholder set,
-model, temperature, and number of repetitions (`n_runs`). \
+`src/scripts/01_generation.py` to select the task to execute. Each task is defined by: a method name, a scenario identifier, a stakeholder set identifier, a model name, a temperature value, and the number of runs to perform.
+
 Run as a module from `src/`:
 
 ```sh
+conada activate agentic-foresight
 python -m scripts.01_generation
 ```
 
-Set `repeat=False` to skip repetitions that already have a result for the same task
-name, run number, and method. Set `repeat=True` to execute them again with a new timestamp.
-Changing task parameters alone does not invalidate existing results.
+Set `repeat=False` to skip runs that already have a result for the same task. Set `repeat=True` to execute them again.
 
-New results are saved in `data/runs/generation/<method>/` as
-`<task_name>_run<number>_<timestamp>.json`. Method folders are created when saving.
-Each file contains the task name, method, scenario, stakeholder set, model settings, prompt,
-and per-agent system instructions, usage, and a `risks` list. Each risk has
-`risk-id`, `systemic-risk`, and `significant-impact` fields. 
+Results are saved in `data/runs/generation/<method>/` as
+`<task_name>_run<number>_<timestamp>.json`, including configuration, prompts,
+per-agent outputs, token usage, and estimated costs.
+
+The following methods are currently implemented:
+- **`brainstorming`**: independent stakeholders generate lists of systemic
+  consequences and significant impacts in one round.
+- **`futures_wheel`**: three rounds generate first-order implications, second-order
+  implications, then systemic consequences and significant impacts. Each round uses
+  fresh agents with the same personas and only their own previous causal paths.
+  Results form a nested tree, with child IDs restarting from 1 under each parent.
+
+Both methods request systemic consequences and significant impacts without a
+negative-only restriction, using the same systemic definition and present-certainty
+wording. Consequences remain hypothetical and are not classified as risks or benefits.
+
+Futures Wheel snapshots are saved after validated rounds 1 and 2 in
+`futures_wheel/incomplete/`, with `status='incomplete'` and `completed_round`.
+After round 3, the completed result has `status='complete'` and `completed_round=3`,
+and its snapshot is removed. A failed round preserves the last validated snapshot.
+Reruns start fresh; incomplete snapshots do not trigger the completed-run skip check.
 
 
 ## Environment setup
@@ -92,9 +107,7 @@ python -m pip check
 
 ## API keys
 
-Store your provider keys in `keys.json` at the repository root. The current
-OpenAI tasks require `OPENAI_API_KEY`. Fill in `GEMINI_API_KEY` when using a Gemini
-model. Additional providers can be added using their environment variable names.
+Store your provider keys in `keys.json` at the repository root. The OpenAI models require an `OPENAI_API_KEY`, and the Gemini models require a `GEMINI_API_KEY`. Additional providers can be added using their environment variable names.
 
 ```json
 {

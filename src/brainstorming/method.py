@@ -1,4 +1,4 @@
-"""Generate systemic risks with independent stakeholder agents."""
+"""Generate systemic consequences with independent stakeholder agents."""
 
 import json
 from pathlib import Path
@@ -52,43 +52,57 @@ def process_responses(agents):
             raise RuntimeError(f'No response from {stakeholder_id}; run was not saved.')
 
         try:
-            risks = parse_risks(agent.responses[-1])
+            consequences = parse_consequences(agent.responses[-1])
         except ValueError as error:
-            raise RuntimeError(f'Invalid risks from {stakeholder_id}; run was not saved. {error}') from error
+            raise RuntimeError(
+                f'Invalid consequences from {stakeholder_id}; run was not saved. {error}\n'
+                f'Raw response:\n{agent.responses[-1]}'
+            ) from error
 
         agent_responses[stakeholder_id] = {
             'system_instructions': agent.system_instructions,
-            'risks': risks,
+            'consequences': consequences,
         }
 
     return agent_responses
 
 
-def parse_risks(response):
-    risks = []
-    expected_fields = {'risk-id', 'systemic-risk', 'significant-impact'}
+def parse_consequences(response):
+    consequences = []
+    expected_fields = {'systemic-consequence-id', 'systemic-consequence', 'significant-impact'}
 
     for line_number, line in enumerate(response.splitlines(), start=1):
         if not line.strip():
             continue
 
         try:
-            risk = json.loads(line)
+            consequence = json.loads(line)
         except json.JSONDecodeError as error:
             raise ValueError(f'Line {line_number} is not valid JSON: {error.msg}.') from error
 
-        if not isinstance(risk, dict) or set(risk) != expected_fields:
-            raise ValueError(f'Line {line_number} must contain only risk-id, systemic-risk, and significant-impact.')
-        if type(risk['risk-id']) is not int or risk['risk-id'] != len(risks) + 1:
-            raise ValueError(f'Line {line_number} must have integer risk-id {len(risks) + 1}.')
-        
-        for field in ('systemic-risk', 'significant-impact'):
-            if not isinstance(risk[field], str) or not risk[field].strip():
+        if not isinstance(consequence, dict):
+            raise ValueError(
+                f'Line {line_number} must be a JSON object, got {type(consequence).__name__}. '
+                f'Received entry: {line.strip()}'
+            )
+        if set(consequence) != expected_fields:
+            missing_fields = sorted(expected_fields - consequence.keys())
+            unexpected_fields = sorted(consequence.keys() - expected_fields)
+            raise ValueError(
+                f'Line {line_number} has incorrect fields. '
+                f'Missing: {missing_fields}; unexpected: {unexpected_fields}. '
+                f'Received entry: {line.strip()}'
+            )
+        if type(consequence['systemic-consequence-id']) is not int or consequence['systemic-consequence-id'] != len(consequences) + 1:
+            raise ValueError(f'Line {line_number} must have integer systemic-consequence-id {len(consequences) + 1}.')
+
+        for field in ('systemic-consequence', 'significant-impact'):
+            if not isinstance(consequence[field], str) or not consequence[field].strip():
                 raise ValueError(f'Line {line_number} must have a nonempty {field} string.')
 
-        risks.append(risk)
+        consequences.append(consequence)
 
-    if not risks:
-        raise ValueError('The response contains no risks.')
+    if not consequences:
+        raise ValueError('The response contains no consequences.')
 
-    return risks
+    return consequences
