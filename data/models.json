@@ -1,0 +1,22 @@
+{
+    "gpt-6-luna": {
+        "effort": ["none", "low", "medium", "high", "xhigh", "max"],
+        "temperature": "enabled"
+    },
+    "gpt-6-sol": {
+        "effort": ["none", "low", "medium", "high", "xhigh", "max"],
+        "temperature": "enabled"
+    },
+    "gpt-6.1-terra": {
+        "effort": ["none", "low", "medium", "high", "xhigh", "max"],
+        "temperature": "enabled"
+    },
+    "gpt-6.1-sol": {
+        "effort": ["low", "medium", "high", "xhigh", "max"],
+        "temperature": "disabled"
+    },
+    "gpt-6-astra": {
+        "effort": ["low", "medium", "high", "xhigh", "max"],
+        "temperature": "disabled"
+    }
+}

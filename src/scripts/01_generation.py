@@ -1,10 +1,8 @@
 from datetime import datetime
 
 from scripts.api_keys import load_keys
-from scripts.generation_method import get_runs_dir, run_generation
+from scripts.generation_method import get_runs_dir, run_generation, validate_task
 
-
-METHODS = ('brainstorming', 'futures_wheel')
 
 GENERATION_TASKS = {
     'task1': {
@@ -12,6 +10,7 @@ GENERATION_TASKS = {
         'scenario': '1',
         'stakeholder_set': 'ai_impacts_v1',
         'model': 'gpt-6-luna',
+        'reasoning_effort': 'none',
         'temperature': 1.0,
         'n_runs': 1,
         'repeat': True
@@ -21,6 +20,7 @@ GENERATION_TASKS = {
         'scenario': '2',
         'stakeholder_set': 'local_communities_v1',
         'model': 'gpt-6-luna',
+        'reasoning_effort': 'none',
         'temperature': 1.0,
         'n_runs': 1,
         'repeat': True
@@ -31,20 +31,19 @@ GENERATION_TASKS = {
 def main():
     load_keys()
     execution_timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    required_fields = {'method', 'scenario', 'stakeholder_set', 'model', 'temperature', 'n_runs'}
 
     for task_name, task in GENERATION_TASKS.items():
-        missing_fields = required_fields - task.keys()
-        if missing_fields:
-            raise ValueError(f'{task_name}: missing fields {sorted(missing_fields)}.')
+        print(f'--- TASK: {task_name} ---')
 
-        if task['method'] not in METHODS:
-                raise ValueError(f'Unknown generation method {task['method']!r}. Choose one of {METHODS}.')
+        problem = validate_task(task_name, task)
+        if problem:
+            print(f'Skipping {problem}')
+            continue
 
         runs_dir = get_runs_dir(task['method'])
 
         for i in range(task['n_runs']):
-            print(f'--- TASK: {task_name} RUN: {i+1} ---')
+            print(f'Executing run {i + 1} of {task["n_runs"]}')
             
             savename = f'{task_name}_run{i + 1}_{execution_timestamp}'.replace('/', '-')
             
@@ -55,9 +54,10 @@ def main():
 
             run_generation(
                 task_name,
+                task['method'],
                 task['scenario'], task['stakeholder_set'], 
-                task['model'], task['temperature'], 
-                savename, method=task['method'],
+                savename,
+                task['model'], task['reasoning_effort'], task.get('temperature'), 
             )
 
             print()

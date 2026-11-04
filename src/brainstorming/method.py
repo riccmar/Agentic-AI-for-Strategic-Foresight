@@ -10,7 +10,7 @@ from scripts.usage_monitor import AgentUsageCallback
 from scripts.utils import load_prompts
 
 
-def run_brainstorming(factors, model, temperature, usage_monitor):
+def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monitor):
     prompts = load_prompts(Path(__file__).with_name('prompts.json'))
     prompt = ' '.join([
         prompts['agent_task'], prompts['agent_format'],
@@ -18,10 +18,9 @@ def run_brainstorming(factors, model, temperature, usage_monitor):
     ])
     stakeholders = factors['stakeholders']
 
-    model_kwargs = {'temperature': float(temperature)}
-    if model == 'gpt-6-luna':
-        # Luna accepts temperature when additional reasoning is disabled.
-        model_kwargs['reasoning_effort'] = 'none'
+    model_kwargs = {'reasoning_effort': reasoning_effort}
+    if temperature is not None:
+        model_kwargs['temperature'] = temperature
 
     agents = {}
     for stakeholder_id, stakeholder in stakeholders.items():

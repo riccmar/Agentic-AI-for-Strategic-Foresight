@@ -52,7 +52,6 @@ class UsageMonitor:
             # LiteLLM prices the full response, including caching and reasoning.
             'estimated_cost_usd': kwargs.get('response_cost') if usage else None,
         }
-
         with self.condition:
             self.records.append(record)
             try:
@@ -136,7 +135,7 @@ class UsageMonitor:
 
 
 class AgentUsageCallback(CustomLogger):
-    """Attach an agent ID to LiteLLM's per-request success/failure events."""
+    """Attach stakeholder IDs to LiteLLM callback events."""
 
     def __init__(self, monitor, agent_id):
         super().__init__()
@@ -144,7 +143,11 @@ class AgentUsageCallback(CustomLogger):
         self.agent_id = agent_id
 
     def log_success_event(self, kwargs, response_obj, start_time, end_time):
-        self.monitor.record_success(self.agent_id, kwargs, response_obj, start_time, end_time)
+        self.monitor.record_success(
+            self.agent_id, kwargs, response_obj, start_time, end_time,
+        )
 
     def log_failure_event(self, kwargs, response_obj, start_time, end_time):
-        self.monitor.record_failure(self.agent_id, kwargs, response_obj, start_time, end_time)
+        self.monitor.record_failure(
+            self.agent_id, kwargs, response_obj, start_time, end_time,
+        )
