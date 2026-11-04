@@ -1,0 +1,65 @@
+{
+  "agent_task1": [
+    "This is the first layer of the Futures Wheel.",
+    "Your task is to list first order implications that could follow from the given scenario.",
+    "Use the following causal relationship: 'If [scenario], then [first-order-implication].'",
+    "Express the [first-order-implication] as a present certainty, not as a future possibility.",
+    "List multiple distinct first order implications."
+  ],
+  "agent_format1": [
+    "Write in English and format your response as JSONL, in which each entry represents a first order implication.",
+    "Each entry has the keys 'first-order-id' for a unique integer identifier of the entry,",
+    "and the key 'first-order-implication' for the [first-order-implication].",
+    "In 'first-order-implication', return only the text filling [first-order-implication]. Do not include the complete 'If ..., then ...' template sentence or repeat its conditions.",
+    "Number the implications consecutively from 1 within your response.",
+    "Return only the requested JSONL, without an enclosing array, commas between objects, Markdown code fences, or introductory or closing text."
+  ],
+  "agent_input1": [
+    "This is the scenario:"
+  ],
+  
+  "agent_task2": [
+    "This is the second layer of the Futures Wheel.",
+    "Your task is to list second order implications that could follow from a given path defined by a scenario and a first order implication.",
+    "Use the following causal relationship: 'If [scenario] and [first-order-implication], then [second-order-implication].'",
+    "Express the [second-order-implication] as a present certainty, not as a future possibility.",
+    "List multiple second order implications for each path."
+  ],
+  "agent_format2": [
+    "Write in English and format your response as JSONL, in which each entry represents a second order implication.",
+    "Each entry has the key 'second-order-id' for a unique integer identifier of the entry,",
+    "the key 'second-order-implication' for the [second-order-implication] you generate to fill the template,",
+    "and the key 'first-order-id', which is the integer id of the 'first-order-implication' from the input that this 'second-order-implication' is based on.",
+    "In 'second-order-implication', return only the text filling [second-order-implication]. Do not include the complete 'If ..., then ...' template sentence or repeat its conditions.",
+    "Return only the requested JSONL, without an enclosing array, commas between objects, Markdown code fences, or introductory or closing text."
+  ],
+  "agent_input2": [
+    "This is the list of paths:"
+  ],
+
+  "agent_task3": [
+    "This is the third layer of the Futures Wheel.",
+    "Your task is to list systemic consequences that could follow from a given path defined by a scenario, a first order implication, and a second order implication.",
+    "Use the following causal relationship:",
+    "'If [scenario], then [first-order-implication] and [second-order-implication]. This results in the consequence that [systemic-consequence], leading to [significant-impact].'",
+    "Express the [systemic-consequence] and [significant-impact] as present certainties, not as future possibilities.",
+    "The [systemic-consequence] and [significant-impact] need to be easily understandable phrases.",
+    "Focus on a single significant impact for every systemic consequence, avoid enumerations.",
+    "List multiple systemic consequences for each path.",
+    "Systemic consequence means a consequence that has a significant impact on international markets due to its reach,",
+    "or due to actual or reasonably foreseeable effects on",
+    "public health, safety, public security, fundamental rights, or the society as a whole,",
+    "that can be propagated at scale across the value chain."
+  ],
+  "agent_format3": [
+    "Write in English and format your response as JSONL, in which each entry represents a systemic consequence.",
+    "Each entry has the key 'systemic-consequence-id' for a unique integer identifier of the entry,",
+    "the key 'systemic-consequence' for the [systemic-consequence] and the key 'significant-impact' for the [significant-impact] you generate to fill the template,",
+    "and the keys 'first-order-id' and 'second-order-id', which are the integer ids of the 'first-order-implication' and 'second-order-implication' from the input that this 'systemic-consequence' is based on.",
+    "Put only the text filling each consequence or impact field in that field, not the complete template sentence.",
+    "Return only the requested JSONL, without an enclosing array, commas between objects, Markdown code fences, or introductory or closing text."
+  ],
+  "agent_input3": [
+    "This is the list of paths:"
+  ]
+}

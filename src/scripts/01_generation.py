@@ -6,7 +6,7 @@ from scripts.generation_method import get_runs_dir, run_generation, validate_tas
 
 GENERATION_TASKS = {
     'task1': {
-        'method': 'brainstorming',
+        'method': 'futures_wheel',
         'scenario': '1',
         'stakeholder_set': 'ai_impacts_v1',
         'model': 'gpt-6-luna',
@@ -15,8 +15,9 @@ GENERATION_TASKS = {
         'n_runs': 1,
         'repeat': True
     },
+
     'task2': {
-        'method': 'brainstorming',
+        'method': 'futures_wheel',
         'scenario': '2',
         'stakeholder_set': 'local_communities_v1',
         'model': 'gpt-6-luna',
@@ -25,6 +26,28 @@ GENERATION_TASKS = {
         'n_runs': 1,
         'repeat': True
     },
+
+    # 'task1': {
+    #     'method': 'brainstorming',
+    #     'scenario': '1',
+    #     'stakeholder_set': 'ai_impacts_v1',
+    #     'model': 'gpt-6-luna',
+    #     'reasoning_effort': 'none',
+    #     'temperature': 1.0,
+    #     'n_runs': 1,
+    #     'repeat': True
+    # },
+
+    # 'task2': {
+    #     'method': 'brainstorming',
+    #     'scenario': '2',
+    #     'stakeholder_set': 'local_communities_v1',
+    #     'model': 'gpt-6-luna',
+    #     'reasoning_effort': 'none',
+    #     'temperature': 1.0,
+    #     'n_runs': 1,
+    #     'repeat': True
+    # },
 }
 
 
@@ -33,7 +56,7 @@ def main():
     execution_timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
 
     for task_name, task in GENERATION_TASKS.items():
-        print(f'--- TASK: {task_name} ---')
+        print(f'--- Task: {task_name} ---')
 
         problem = validate_task(task_name, task)
         if problem:

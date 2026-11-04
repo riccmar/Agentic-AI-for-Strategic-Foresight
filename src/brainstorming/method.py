@@ -39,6 +39,7 @@ def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monit
         )
 
     structure = Ensemble(agents=list(agents.values()))
+    usage_monitor.expect_round()
     structure.process()
 
     return {'prompt': prompt, 'agents': process_responses(agents)}

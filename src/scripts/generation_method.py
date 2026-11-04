@@ -66,7 +66,11 @@ def save_responses(result, savename):
     temporary_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding='utf-8')
     temporary_path.replace(output_path)
 
-    print(f'Saved {output_path}')
+    # Retain the last checkpoint until the completed wheel is safely written
+    if result['method'] == 'futures_wheel' and result.get('status') == 'complete':
+        (runs_dir / 'incomplete' / output_path.name).unlink(missing_ok=True)
+
+    print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
 def run_generation(taskname, method, scenario, stakeholder_set, savename, model, reasoning_effort, temperature=None):
@@ -92,17 +96,29 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
     usage_monitor = UsageMonitor('generation', taskname, savename, model, factors['stakeholders'])
     usage_monitor.context['method'] = method
 
+    def save_progress(generated):
+        result = {
+            **metadata, **generated,
+            'agents': {
+                stakeholder_id: {**response, 'usage': usage_monitor.summary(stakeholder_id)}
+                for stakeholder_id, response in generated['agents'].items()
+            },
+            'usage': usage_monitor.summary(),
+        }
+        save_responses(result, savename)
+        return result
+
     try:
         if method == 'brainstorming':
             generated = run_brainstorming(factors, model, reasoning_effort, temperature, usage_monitor)
         else:
-            generated = run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monitor)
+            generated = run_futures_wheel(
+                factors, model, reasoning_effort, temperature, usage_monitor,
+                on_round_completed=save_progress,
+            )
     finally:
         usage_monitor.wait_for_callbacks()
         usage_monitor.print_summary()
 
-    for stakeholder_id, response in generated['agents'].items():
-        response['usage'] = usage_monitor.summary(stakeholder_id)
-    result = {**metadata, **generated, 'usage': usage_monitor.summary()}
-    save_responses(result, savename)
-    return result
+    # Refresh final usage in case a callback arrived during the final wait.
+    return save_progress(generated)

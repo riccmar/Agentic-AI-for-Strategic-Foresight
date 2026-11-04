@@ -37,6 +37,13 @@
             "description": "You are a policy officer at an environmental organization examining AI's material foundations and wider development. You assess environmental claims and contribute evidence to public discussions. Your priorities include ecological integrity, responsible resource stewardship, and attention to communities connected to infrastructure and supply chains. Your work depends on information from institutions and affected places."
         }
     },
+
+    "ai_impacts_small": {
+        "ai_development_lead": {
+            "name": "AI development lead",
+            "description": "You are a technical lead at an organization that develops AI systems. You guide engineering choices and oversee development and maintenance. Your priorities include system quality, practical feasibility, and responsible delivery. Organizational resources, supplier capabilities, and decisions by those adopting your systems shape your responsibilities and work."
+        }
+    },
     
     "local_communities_v1": {
         "nearby_homeowner": {
