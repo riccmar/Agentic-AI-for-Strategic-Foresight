@@ -29,8 +29,8 @@ Agentic-AI-for-Strategic-Foresight/
 │   │   └── prompts.json          # Task, format, and input prompts for each round
 │   └── scripts/
 │       ├── __init__.py           # Shared scripts package
-│       ├── 01_generation.py      # Defines generation tasks and runs the generation method
-│       ├── generation_method.py  # Selects the method, monitors usage, and saves results
+│       ├── run_generation.py     # Defines generation tasks and runs the generation method
+│       ├── generation_methods.py # Selects the method, monitors usage, and saves results
 │       ├── usage_monitor.py      # Shared token usage and estimated cost monitor
 │       ├── api_keys.py           # Shared API key loader
 │       └── utils.py              # Shared factor and prompt loaders
@@ -48,13 +48,13 @@ Agentic-AI-for-Strategic-Foresight/
 ### Generation tasks
 
 With the environment active and `keys.json` configured, edit `GENERATION_TASKS` in
-`src/scripts/01_generation.py` to select the task to execute. Each task is defined by: a method name, a scenario identifier, a stakeholder set identifier, a model name, a temperature value, and the number of runs to perform.
+`src/scripts/run_generation.py` to select the task to execute. Each task is defined by: a method name, a scenario identifier, a stakeholder set identifier, a model name, a temperature value, and the number of runs to perform.
 
 Run as a module from `src/`:
 
 ```sh
 conada activate agentic-foresight
-python -m scripts.01_generation
+python -m scripts.run_generation
 ```
 
 Set `repeat=False` to skip runs that already have a result for the same task. Set `repeat=True` to execute them again.

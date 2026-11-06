@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from scripts.api_keys import load_keys
-from scripts.generation_method import get_runs_dir, run_generation, validate_task
+from scripts.generation_methods import get_runs_dir, run_generation, validate_task
 
 
 GENERATION_TASKS = {
