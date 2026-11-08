@@ -16,38 +16,38 @@ GENERATION_TASKS = {
         'repeat': True
     },
 
-    'task2': {
-        'method': 'futures_wheel',
-        'scenario': '2',
-        'stakeholder_set': 'local_communities_v1',
-        'model': 'gpt-6-luna',
-        'reasoning_effort': 'none',
-        'temperature': 1.0,
-        'n_runs': 1,
-        'repeat': True
-    },
+    # 'task2': {
+    #     'method': 'futures_wheel',
+    #     'scenario': '2',
+    #     'stakeholder_set': 'local_communities_v1',
+    #     'model': 'gpt-6-luna',
+    #     'reasoning_effort': 'none',
+    #     'temperature': 1.0,
+    #     'n_runs': 1,
+    #     'repeat': True
+    # },
 
-    'task1': {
-        'method': 'brainstorming',
-        'scenario': '1',
-        'stakeholder_set': 'ai_impacts_v1',
-        'model': 'gpt-6-luna',
-        'reasoning_effort': 'none',
-        'temperature': 1.0,
-        'n_runs': 1,
-        'repeat': True
-    },
+    # 'task1': {
+    #     'method': 'brainstorming',
+    #     'scenario': '1',
+    #     'stakeholder_set': 'ai_impacts_v1',
+    #     'model': 'gpt-6-luna',
+    #     'reasoning_effort': 'none',
+    #     'temperature': 1.0,
+    #     'n_runs': 1,
+    #     'repeat': True
+    # },
 
-    'task2': {
-        'method': 'brainstorming',
-        'scenario': '2',
-        'stakeholder_set': 'local_communities_v1',
-        'model': 'gpt-6-luna',
-        'reasoning_effort': 'none',
-        'temperature': 1.0,
-        'n_runs': 1,
-        'repeat': True
-    },
+    # 'task2': {
+    #     'method': 'brainstorming',
+    #     'scenario': '2',
+    #     'stakeholder_set': 'local_communities_v1',
+    #     'model': 'gpt-6-luna',
+    #     'reasoning_effort': 'none',
+    #     'temperature': 1.0,
+    #     'n_runs': 1,
+    #     'repeat': True
+    # },
 }
 
 

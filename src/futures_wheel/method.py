@@ -16,7 +16,7 @@ EXPECTED_FIELDS = {
 }
 
 
-def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monitor, on_round_completed=None):
+def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monitor, on_round_completed=None, on_round_failed=None):
     prompts = load_prompts(Path(__file__).with_name('prompts.json'))
     responses = {}
 
@@ -32,20 +32,43 @@ def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monit
 
         round_responses = {}
         for stakeholder_id, agent in agents.items():
-            if not agent.responses or not agent.responses[-1]:
-                raise RuntimeError(f'No round {round_number} response from {stakeholder_id}; round was not saved.')
-
+            raw_response = agent.responses[-1] if agent.responses else None
+            
             try:
+                if not raw_response:
+                    raise ValueError('The agent returned no response.')
                 if round_number == 1:
-                    consequences = parse_first_order(agent.responses[-1])
+                    consequences = parse_first_order(raw_response)
                 elif round_number == 2:
-                    consequences = parse_second_order(agent.responses[-1], responses[stakeholder_id]['consequences'],)
+                    consequences = parse_second_order(raw_response, responses[stakeholder_id]['consequences'],)
                 else:
-                    consequences = parse_third_order(agent.responses[-1], responses[stakeholder_id]['consequences'],)
+                    consequences = parse_third_order(raw_response, responses[stakeholder_id]['consequences'],)
             except ValueError as error:
-                raise RuntimeError(
-                    f'Invalid round {round_number} response from {stakeholder_id}; round was not saved. {error}'
-                ) from error
+                message = (f'Invalid round {round_number} response from {stakeholder_id}; round was not accepted.\n{error}')
+                if on_round_failed is not None:
+                    usage_monitor.wait_for_callbacks()
+                    failure = {
+                        'status': 'failed',
+                        'completed_round': round_number - 1,
+                        'failed_round': round_number,
+                        'failed_stakeholder': stakeholder_id,
+                        'error': str(error),
+                        'agents': {
+                            agent_id: {
+                                'system_instructions': round_agent.system_instructions,
+                                'prompt': stakeholder_prompts[agent_id],
+                                'raw_response': round_agent.responses[-1] if round_agent.responses else None,
+                            }
+                            for agent_id, round_agent in agents.items()
+                        },
+                    }
+                    try:
+                        on_round_failed(failure)
+                    except OSError as save_error:
+                        message += f'\nCould not save failure diagnostics: {save_error}\nRaw response:\n{raw_response}'
+                else:
+                    message += f'\nRaw response:\n{raw_response}'
+                raise RuntimeError(message) from error
 
             round_responses[stakeholder_id] = {
                 'system_instructions': agent.system_instructions,
@@ -168,10 +191,18 @@ def parse_second_order(response, first_order):
     for line_number, consequence in entries:
         parent_id = consequence['first-order-id']
         if type(parent_id) is not int or str(parent_id) not in first_order:
-            raise ValueError(f'Line {line_number} must reference a supplied integer first-order-id.')
+            available_ids = [node['id'] for node in first_order.values()]
+            raise response_line_error(
+                response, line_number,
+                f'Expected a supplied integer first-order-id; received {parent_id!r}. '
+                f'Available first-order IDs: {available_ids}.',
+            )
         source_key = (parent_id, consequence['second-order-id'])
         if source_key in seen_ids:
-            raise ValueError(f'Line {line_number} repeats a second-order-id under first-order-id {parent_id}.')
+            raise response_line_error(
+                response, line_number,
+                f'Repeated second-order-id {consequence["second-order-id"]} under first-order-id {parent_id}.',
+            )
         seen_ids.add(source_key)
 
         children = consequences[str(parent_id)]['next_order']
@@ -210,11 +241,24 @@ def parse_third_order(response, second_order):
             or str(first_id) not in consequences
             or str(second_id) not in consequences[str(first_id)]['next_order']
         ):
-            raise ValueError(f'Line {line_number} must reference a supplied integer first-order-id and second-order-id pair.')
+            available_paths = [
+                (first['id'], second['id'])
+                for first in second_order.values()
+                for second in first['next_order'].values()
+            ]
+            raise response_line_error(
+                response, line_number,
+                f'Expected a supplied integer first-order-id and second-order-id pair; '
+                f'received {(first_id, second_id)!r}. Available paths: {available_paths}.',
+            )
 
         source_key = (first_id, second_id, consequence['systemic-consequence-id'])
         if source_key in seen_ids:
-            raise ValueError(f'Line {line_number} repeats a systemic-consequence-id under path {(first_id, second_id)}.')
+            raise response_line_error(
+                response, line_number,
+                f'Repeated systemic-consequence-id {consequence["systemic-consequence-id"]} '
+                f'under path {(first_id, second_id)}.',
+            )
         seen_ids.add(source_key)
 
         children = consequences[str(first_id)]['next_order'][str(second_id)]['next_order']
@@ -237,7 +281,15 @@ def parse_third_order(response, second_order):
     return consequences
 
 
+def response_line_error(response, line_number, message):
+    raw_line = response.splitlines()[line_number - 1]
+    return ValueError(f'Line {line_number}: {message}\nRaw line: {raw_line}')
+
+
 def parse_jsonl(response, expected_fields, id_field, text_fields, consecutive_ids=True):
+    if not isinstance(response, str):
+        raise ValueError(f'Expected a JSONL string; received {type(response).__name__}.')
+
     entries = []
     for line_number, line in enumerate(response.splitlines(), start=1):
         if not line.strip():
@@ -246,20 +298,43 @@ def parse_jsonl(response, expected_fields, id_field, text_fields, consecutive_id
         try:
             consequence = json.loads(line)
         except json.JSONDecodeError as error:
-            raise ValueError(f'Line {line_number} is not valid JSON: {error.msg}.') from error
+            raise response_line_error(
+                response, line_number, f'Invalid JSON at column {error.colno}: {error.msg}.',
+            ) from error
 
-        if not isinstance(consequence, dict) or set(consequence) != expected_fields:
-            raise ValueError(f'Line {line_number} must contain only {", ".join(sorted(expected_fields))}.')
+        if not isinstance(consequence, dict):
+            raise response_line_error(
+                response, line_number, f'Expected a JSON object; received {type(consequence).__name__}.',
+            )
+
+        if set(consequence) != expected_fields:
+            missing_fields = sorted(expected_fields - set(consequence))
+            unexpected_fields = sorted(set(consequence) - expected_fields)
+            raise response_line_error(
+                response, line_number,
+                f'Incorrect fields. Missing fields: {missing_fields}. Unexpected fields: {unexpected_fields}.',
+            )
 
         if type(consequence[id_field]) is not int or consequence[id_field] < 1:
-            raise ValueError(f'Line {line_number} must have a positive integer {id_field}.')
+            raise response_line_error(
+                response, line_number,
+                f'Expected a positive integer {id_field}; received {consequence[id_field]!r} '
+                f'({type(consequence[id_field]).__name__}).',
+            )
         expected_id = len(entries) + 1
         if consecutive_ids and consequence[id_field] != expected_id:
-            raise ValueError(f'Line {line_number} must have integer {id_field} {expected_id}.')
+            raise response_line_error(
+                response, line_number,
+                f'Expected {id_field} {expected_id}; received {consequence[id_field]!r}.',
+            )
         
         for field in text_fields:
             if not isinstance(consequence[field], str) or not consequence[field].strip():
-                raise ValueError(f'Line {line_number} must have a nonempty {field} string.')
+                raise response_line_error(
+                    response, line_number,
+                    f'Expected a nonempty {field} string; received {consequence[field]!r} '
+                    f'({type(consequence[field]).__name__}).',
+                )
 
         entries.append((line_number, consequence))
 

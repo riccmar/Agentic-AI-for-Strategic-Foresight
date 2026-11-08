@@ -58,6 +58,8 @@ def save_responses(result, savename):
     runs_dir = get_runs_dir(result['method'])
     if result.get('status') == 'incomplete':
         runs_dir = runs_dir / 'incomplete'
+    elif result.get('status') == 'failed':
+        runs_dir = runs_dir / 'failures'
     runs_dir.mkdir(parents=True, exist_ok=True)
     output_path = runs_dir / f'{savename}.json'
 
@@ -83,7 +85,7 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
     metadata = {
         'task': taskname,
         'method': method,
-        'scenario': factors['scenario'],
+        'scenario': factors['scenario_name'],
         'stakeholder_set': stakeholder_set,
         'structure': 'Ensemble',
         'model': {
@@ -95,6 +97,7 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
 
     usage_monitor = UsageMonitor('generation', taskname, savename, model, factors['stakeholders'])
     usage_monitor.context['method'] = method
+    usage_monitor.context['scenario'] = factors['scenario_name']
 
     def save_progress(generated):
         result = {
@@ -115,6 +118,7 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
             generated = run_futures_wheel(
                 factors, model, reasoning_effort, temperature, usage_monitor,
                 on_round_completed=save_progress,
+                on_round_failed=save_progress,
             )
     finally:
         usage_monitor.wait_for_callbacks()

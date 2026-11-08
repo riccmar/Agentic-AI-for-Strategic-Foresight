@@ -8,6 +8,8 @@
   ],
   "agent_format1": [
     "Write in English and format your response as JSONL, in which each entry represents a first order implication.",
+    "Each entry must be one complete JSON object containing exactly these keys: 'first-order-id' and 'first-order-implication'.",
+    "Both fields are required. Do not add, omit, rename, or nest fields.",
     "Each entry has the keys 'first-order-id' for a unique integer identifier of the entry,",
     "and the key 'first-order-implication' for the [first-order-implication].",
     "In 'first-order-implication', return only the text filling [first-order-implication]. Do not include the complete 'If ..., then ...' template sentence or repeat its conditions.",
@@ -27,6 +29,8 @@
   ],
   "agent_format2": [
     "Write in English and format your response as JSONL, in which each entry represents a second order implication.",
+    "Each entry must be one complete JSON object containing exactly these keys: 'first-order-id', 'second-order-id', and 'second-order-implication'.",
+    "All three fields are required. Do not add, omit, rename, or nest fields.",
     "Each entry has the key 'second-order-id' for a unique integer identifier of the entry,",
     "the key 'second-order-implication' for the [second-order-implication] you generate to fill the template,",
     "and the key 'first-order-id', which is the integer id of the 'first-order-implication' from the input that this 'second-order-implication' is based on.",
@@ -53,9 +57,11 @@
   ],
   "agent_format3": [
     "Write in English and format your response as JSONL, in which each entry represents a systemic consequence.",
+    "Each entry must be one complete JSON object containing exactly these keys: 'first-order-id', 'second-order-id', 'systemic-consequence-id', 'systemic-consequence', and 'significant-impact'.",
     "Each entry has the key 'systemic-consequence-id' for a unique integer identifier of the entry,",
     "the key 'systemic-consequence' for the [systemic-consequence] and the key 'significant-impact' for the [significant-impact] you generate to fill the template,",
     "and the keys 'first-order-id' and 'second-order-id', which are the integer ids of the 'first-order-implication' and 'second-order-implication' from the input that this 'systemic-consequence' is based on.",
+    "All five fields are required. Do not add, omit, rename, or nest fields.",
     "Put only the text filling each consequence or impact field in that field, not the complete template sentence.",
     "Return only the requested JSONL, without an enclosing array, commas between objects, Markdown code fences, or introductory or closing text."
   ],
