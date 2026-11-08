@@ -1,4 +1,11 @@
 {
-    "1": "Artificial intelligence",
-    "2": "Data centers on local communities"
+    "1": {
+        "name": "Artificial intelligence on work",
+        "description": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks."
+    },
+
+    "2": {
+        "name": "Data centers on local communities",
+        "description": "A large data center compus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surronding local community over the next twenty years."
+    }
 }

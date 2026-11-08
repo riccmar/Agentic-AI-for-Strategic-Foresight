@@ -16,7 +16,8 @@ def load_factors(scenario, stakeholder_set):
         raise ValueError(f'Stakeholder set {stakeholder_set} is empty.')
 
     return {
-        'scenario': scenarios[scenario],
+        'scenario': scenarios[scenario]['description'],
+        'scenario_name': scenarios[scenario]['name'],
         'stakeholders': stakeholders,
     }
 
