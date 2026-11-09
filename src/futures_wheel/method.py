@@ -72,10 +72,6 @@ def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monit
 
             round_responses[stakeholder_id] = {
                 'system_instructions': agent.system_instructions,
-                'prompts': {
-                    **responses.get(stakeholder_id, {}).get('prompts', {}),
-                    f'round_{round_number}': stakeholder_prompts[stakeholder_id],
-                },
                 'consequences': consequences,
             }
 
@@ -286,6 +282,27 @@ def response_line_error(response, line_number, message):
     return ValueError(f'Line {line_number}: {message}\nRaw line: {raw_line}')
 
 
+def decode_response_object(pairs):
+    id_fields = {'first-order-id', 'second-order-id', 'systemic-consequence-id'}
+    consequence = {}
+    for field, value in pairs:
+        if field in id_fields and isinstance(value, str):
+            digits = value.strip()
+            if digits.isascii() and digits.isdecimal():
+                value = int(digits)
+
+        if field in consequence:
+            if field not in id_fields:
+                raise ValueError(f'Repeated field {field!r}.')
+            previous = consequence[field]
+            if type(previous) is not int or type(value) is not int or previous < 1 or previous != value:
+                raise ValueError(f'Conflicting or invalid repeated {field}: {previous!r} and {value!r}.')
+
+        consequence[field] = value
+
+    return consequence
+
+
 def parse_jsonl(response, expected_fields, id_field, text_fields, consecutive_ids=True):
     if not isinstance(response, str):
         raise ValueError(f'Expected a JSONL string; received {type(response).__name__}.')
@@ -296,11 +313,14 @@ def parse_jsonl(response, expected_fields, id_field, text_fields, consecutive_id
             continue
 
         try:
-            consequence = json.loads(line)
+            # Inspect every field before duplicate keys can overwrite each other.
+            consequence = json.loads(line, object_pairs_hook=decode_response_object)
         except json.JSONDecodeError as error:
             raise response_line_error(
                 response, line_number, f'Invalid JSON at column {error.colno}: {error.msg}.',
             ) from error
+        except ValueError as error:
+            raise response_line_error(response, line_number, str(error)) from error
 
         if not isinstance(consequence, dict):
             raise response_line_error(

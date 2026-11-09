@@ -42,7 +42,7 @@ def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monit
     usage_monitor.expect_round()
     structure.process()
 
-    return {'prompt': prompt, 'agents': process_responses(agents)}
+    return {'agents': process_responses(agents)}
 
 
 def process_responses(agents):
