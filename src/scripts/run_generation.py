@@ -5,16 +5,16 @@ from scripts.generation_methods import get_runs_dir, run_generation, validate_ta
 
 
 GENERATION_TASKS = {
-    'task1': {
-        'method': 'futures_wheel',
-        'scenario': '1',
-        'stakeholder_set': 'ai_impacts_v1',
-        'model': 'gpt-6-luna',
-        'reasoning_effort': 'none',
-        'temperature': 1.0,
-        'n_runs': 1,
-        'repeat': True
-    },
+    # 'task1': {
+    #     'method': 'futures_wheel',
+    #     'scenario': '5',
+    #     'stakeholder_set': 'ai_impacts_v1',
+    #     'model': 'gpt-6-luna',
+    #     'reasoning_effort': 'none',
+    #     'temperature': 1.0,
+    #     'n_runs': 1,
+    #     'repeat': True
+    # },
 
     # 'task2': {
     #     'method': 'futures_wheel',
@@ -48,6 +48,18 @@ GENERATION_TASKS = {
     #     'n_runs': 1,
     #     'repeat': True
     # },
+
+    'task1': {
+        'method': '2x2matrix',
+        'scenario': 'Artificial intelligence on work',
+        'stakeholder_set': 'ai_impacts_small',
+        'keydrivers': [1, 2],  # positions: X axis, Y axis.
+        'model': 'gpt-6-luna',
+        'reasoning_effort': 'none',
+        'temperature': 1.0,
+        'n_runs': 1,
+        'repeat': True
+    }
 }
 
 
@@ -81,6 +93,7 @@ def main():
                 task['scenario'], task['stakeholder_set'], 
                 savename,
                 task['model'], task['reasoning_effort'], task.get('temperature'), 
+                keydrivers=task.get('keydrivers'),
             )
 
             print()

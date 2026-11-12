@@ -1,0 +1,77 @@
+{
+    "Artificial intelligence on work": {
+        "scenario": "Artificial intelligence on work",
+        "candidates": [
+            {
+                "name": "AI’s capacity to perform workplace tasks",
+                "impact": 5,
+                "certainty": 3,
+                "endpoints": {
+                    "low": {
+                        "label": "Narrow task capabilities",
+                        "description": "AI can reliably perform a limited range of well-defined workplace tasks. Its ability to handle tasks that require adapting to unfamiliar situations or making decisions in complex situations remains limited."
+                    },
+                    "high": {
+                        "label": "Broad task capabilities",
+                        "description": "AI can reliably perform a wide range of workplace tasks, including those that require adapting to unfamiliar situations and making decisions in complex situations."
+                    }
+                }
+            },
+            {
+                "name": "Organizations’ capacity to integrate AI into their processes",
+                "impact": 5,
+                "certainty": 2,
+                "endpoints": {
+                    "low": {
+                        "label": "Limited integration capacity",
+                        "description": "Organizations generally struggle to adapt their systems, data, internal skills, and workflows to incorporate available AI. Establishing, maintaining, and extending its use across processes remains difficult."
+                    },
+                    "high": {
+                        "label": "Strong integration capacity",
+                        "description": "Organizations generally have the systems, data, internal skills, and adaptable workflows needed to incorporate available AI. They can establish, maintain, and extend its use across processes when they choose to do so."
+                    }
+                }
+            },
+            {
+                "name": "Employers’ choices about how to divide work between people and AI",
+                "impact": 5,
+                "certainty": 2
+            },
+            {
+                "name": "Workers’ influence over how AI is introduced and used at work",
+                "impact": 4,
+                "certainty": 2
+            },
+            {
+                "name": "Education and training systems’ ability to prepare people for changes in work",
+                "impact": 4,
+                "certainty": 2
+            },
+            {
+                "name": "Governments’ approach to regulating AI use at work",
+                "impact": 5,
+                "certainty": 1
+            },
+            {
+                "name": "Organizations’ financial capacity to afford AI deployment",
+                "impact": 4,
+                "certainty": 2
+            },
+            {
+                "name": "Workers’ and employers’ trust in AI use at work",
+                "impact": 4,
+                "certainty": 2
+            },
+            {
+                "name": "Availability of workers across occupations and regions",
+                "impact": 3,
+                "certainty": 3
+            },
+            {
+                "name": "Availability of alternative AI providers",
+                "impact": 3,
+                "certainty": 2
+            }
+        ]
+    }
+}

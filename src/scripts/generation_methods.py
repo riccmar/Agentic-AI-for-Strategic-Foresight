@@ -3,14 +3,15 @@ from pathlib import Path
 
 from brainstorming.method import run_brainstorming
 from futures_wheel.method import run_futures_wheel
+from matrix2x2.method import run_2x2matrix
 from scripts.usage_monitor import UsageMonitor
-from scripts.utils import load_factors
+from scripts.utils import load_factors, load_keydrivers
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 RUNS_DIR = PROJECT_DIR / 'data/runs/generation'
 
-METHODS = ('brainstorming', 'futures_wheel')
+METHODS = ('brainstorming', 'futures_wheel', '2x2matrix')
 REQUIRED_FIELDS = {'method', 'scenario', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
 
 
@@ -25,6 +26,14 @@ def validate_task(task_name, task):
 
     if task['method'] not in METHODS:
         return f'{task_name}: unknown generation method {task["method"]!r}. Choose one of {METHODS}.'
+
+    if task['method'] == '2x2matrix':
+        try:
+            load_keydrivers(task['scenario'], task.get('keydrivers'))
+        except (ValueError, OSError) as error:
+            return f'{task_name}: {error}'
+    elif 'keydrivers' in task:
+        return f'{task_name}: keydrivers is only supported by the 2x2matrix method.'
 
     model = task['model']
     if not isinstance(model, str) or model not in models:
@@ -75,11 +84,16 @@ def save_responses(result, savename):
     print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
-def run_generation(taskname, method, scenario, stakeholder_set, savename, model, reasoning_effort, temperature=None):
+def run_generation(taskname, method, scenario, stakeholder_set, savename, model, reasoning_effort, temperature=None, keydrivers=None):
     if method not in METHODS:
         raise NotImplementedError(f'Generation method {method!r} is not implemented.')
 
     factors = load_factors(scenario, stakeholder_set) # factors are scenario and stakeholder set
+    if method == '2x2matrix':
+        factors['keydrivers'] = load_keydrivers(scenario, keydrivers)
+    elif keydrivers is not None:
+        raise ValueError('keydrivers is only supported by the 2x2matrix method.')
+    
     print(f"Running {method} with {len(factors['stakeholders'])} stakeholder agents")
 
     metadata = {
@@ -114,11 +128,16 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
     try:
         if method == 'brainstorming':
             generated = run_brainstorming(factors, model, reasoning_effort, temperature, usage_monitor)
-        else:
+        elif method == 'futures_wheel':
             generated = run_futures_wheel(
                 factors, model, reasoning_effort, temperature, usage_monitor,
                 on_round_completed=save_progress,
                 on_round_failed=save_progress,
+            )
+        else:
+            generated = run_2x2matrix(
+                factors, model, reasoning_effort, temperature, usage_monitor,
+                on_failed=save_progress,
             )
     finally:
         usage_monitor.wait_for_callbacks()
