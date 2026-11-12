@@ -1,22 +1,41 @@
 {
     "Artificial intelligence on work": {
-        "description": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks. The focus is on consequences for work, employment, and occupational roles."
+        "description": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks. The focus is on consequences for work, employment, and occupational roles.",
+        "keydrivers": [
+            {
+                "name": "AI automation capability for workplace tasks",
+                "impact": 5,
+                "likelihood": 3,
+                "endpoints": {
+                    "low": {
+                        "label": "Partial automation",
+                        "description": "AI can reliably automate a limited range of well-defined workplace tasks. Its ability to handle tasks that require adapting to unfamiliar situations or making decisions in complex situations remains limited."
+                    },
+                    "high": {
+                        "label": "Full automation",
+                        "description": "AI can reliably automate the full range of workplace tasks, including those that require adapting to unfamiliar situations and making decisions in complex situations."
+                    }
+                }
+            },
+            {
+                "name": "AI integration in workflows",
+                "impact": 5,
+                "likelihood": 2,
+                "endpoints": {
+                    "low": {
+                        "label": "Partial integration",
+                        "description": "Organizations incorporate available AI into only some tasks or isolated parts of their workflows. Limitations in their systems, data, internal skills, and processes prevent its wider integration."
+                    },
+                    "high": {
+                        "label": "Full integration",
+                        "description": "Organizations routinely incorporate available AI throughout their workflows wherever its capabilities apply. Their systems, data, internal skills, and processes support its consistent use and coordination across activities."
+                    }
+                }
+            }
+        ]
     },
 
     "Data centers on local communities": {
         "description": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surrounding local community over the next twenty years."
-    },
-
-
-    "Artificial intelligence on work [original]": {
-        "description": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work."
-    },
-
-    "Artificial intelligence on work [long]": {
-        "description": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks."
-    },
-
-    "Data centers on local communities [short]": {
-        "description": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences over the next twenty years."
     }
 }

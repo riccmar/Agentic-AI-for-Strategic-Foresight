@@ -12,9 +12,9 @@ independent consequence brainstorming, the three-round Futures Wheel, and
 ```text
 Agentic-AI-for-Strategic-Foresight/
 ├── data/
-│   ├── scenarios.json            # Scenario names and descriptions
+│   ├── scenarios.json            # Scenario names, descriptions, and fixed key drivers
 │   ├── stakeholder_sets.json     # Stakeholder-set definitions for each scenario
-│   ├── drivers.json              # Candidate drivers, scores, and endpoint definitions
+│   ├── candidate_drivers.json    # Other candidate drivers preserved for future use
 │   ├── models.json               # Supported models and generation parameters
 │   └── runs/
 │       ├── generation/           # Generation results grouped by method
@@ -65,10 +65,14 @@ and a stakeholder-set key from `data/stakeholder_sets.json`. Set `model` and
 supported by that model and effort setting. The selected stakeholder set determines
 the number of agents.
 
-For `2x2matrix`, also set `keydrivers`, for example `[1, 2]`. These are two distinct
-1-based positions in the scenario's candidate list in `data/drivers.json`, ordered
-as X and Y. Each selected driver needs `low` and `high` endpoints with a label and
-description. Driver definitions currently cover `Artificial intelligence on work`.
+For `2x2matrix`, the scenario must define exactly two fixed drivers under
+`keydrivers` in `data/scenarios.json`. They load automatically in list order:
+the first is X and the second is Y. Each driver needs `low` and `high` endpoints
+with a label and description. Tasks specify the scenario; no driver-selection
+parameter is needed. Driver definitions currently cover `Artificial intelligence on work`.
+
+Other candidate drivers and their existing scores are preserved in
+`data/candidate_drivers.json` for future use. Generation does not load this archive.
 
 Run as a module from `src/`:
 
@@ -92,7 +96,7 @@ The following methods are currently implemented:
   fresh agents with the same personas and only their own previous causal paths.
   Results form a nested tree, with child IDs restarting from 1 under each parent.
 - **`2x2matrix`**: one round generates four scenario narratives per independent
-  stakeholder, one for each combination of the selected drivers' endpoints.
+  stakeholder, one for each combination of the scenario's fixed drivers' endpoints.
   Agents receive the scenario name as context and an explicit 20-year horizon.
   This stage generates narratives.
 

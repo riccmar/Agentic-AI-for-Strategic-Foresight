@@ -29,11 +29,9 @@ def validate_task(task_name, task):
 
     if task['method'] == '2x2matrix':
         try:
-            load_keydrivers(task['scenario'], task.get('keydrivers'))
+            load_keydrivers(task['scenario'])
         except (ValueError, OSError) as error:
             return f'{task_name}: {error}'
-    elif 'keydrivers' in task:
-        return f'{task_name}: keydrivers is only supported by the 2x2matrix method.'
 
     model = task['model']
     if not isinstance(model, str) or model not in models:
@@ -84,15 +82,13 @@ def save_responses(result, savename):
     print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
-def run_generation(taskname, method, scenario, stakeholder_set, savename, model, reasoning_effort, temperature=None, keydrivers=None):
+def run_generation(taskname, method, scenario, stakeholder_set, savename, model, reasoning_effort, temperature=None):
     if method not in METHODS:
         raise NotImplementedError(f'Generation method {method!r} is not implemented.')
 
     factors = load_factors(scenario, stakeholder_set) # factors are scenario and stakeholder set
     if method == '2x2matrix':
-        factors['keydrivers'] = load_keydrivers(scenario, keydrivers)
-    elif keydrivers is not None:
-        raise ValueError('keydrivers is only supported by the 2x2matrix method.')
+        factors['keydrivers'] = load_keydrivers(scenario)
     
     print(f"Running {method} with {len(factors['stakeholders'])} stakeholder agents")
 

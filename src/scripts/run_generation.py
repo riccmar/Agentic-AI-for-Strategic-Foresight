@@ -53,7 +53,6 @@ GENERATION_TASKS = {
         'method': '2x2matrix',
         'scenario': 'Artificial intelligence on work',
         'stakeholder_set': 'ai_impacts_small',
-        'keydrivers': [1, 2],  # positions: X axis, Y axis.
         'model': 'gpt-6-luna',
         'reasoning_effort': 'none',
         'temperature': 1.0,
@@ -93,7 +92,6 @@ def main():
                 task['scenario'], task['stakeholder_set'], 
                 savename,
                 task['model'], task['reasoning_effort'], task.get('temperature'), 
-                keydrivers=task.get('keydrivers'),
             )
 
             print()

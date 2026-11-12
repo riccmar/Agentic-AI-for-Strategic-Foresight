@@ -1,0 +1,47 @@
+{
+    "Artificial intelligence on work": {
+        "scenario": "Artificial intelligence on work",
+        "candidates": [
+            {
+                "name": "Employers’ choices about how to divide work between people and AI",
+                "impact": 5,
+                "likelihood": 2
+            },
+            {
+                "name": "Workers’ influence over how AI is introduced and used at work",
+                "impact": 4,
+                "likelihood": 2
+            },
+            {
+                "name": "Education and training systems’ ability to prepare people for changes in work",
+                "impact": 4,
+                "likelihood": 2
+            },
+            {
+                "name": "Governments’ approach to regulating AI use at work",
+                "impact": 5,
+                "likelihood": 1
+            },
+            {
+                "name": "Organizations’ financial capacity to afford AI deployment",
+                "impact": 4,
+                "likelihood": 2
+            },
+            {
+                "name": "Workers’ and employers’ trust in AI use at work",
+                "impact": 4,
+                "likelihood": 2
+            },
+            {
+                "name": "Availability of workers across occupations and regions",
+                "impact": 3,
+                "likelihood": 3
+            },
+            {
+                "name": "Availability of alternative AI providers",
+                "impact": 3,
+                "likelihood": 2
+            }
+        ]
+    }
+}
