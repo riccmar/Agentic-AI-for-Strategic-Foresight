@@ -5,56 +5,49 @@ from brainstorming.method import run_brainstorming
 from futures_wheel.method import run_futures_wheel
 from matrix2x2.method import run_2x2matrix
 from scripts.usage_monitor import UsageMonitor
-from scripts.utils import load_factors, load_keydrivers
+from scripts.utils import load_factors
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 RUNS_DIR = PROJECT_DIR / 'data/runs/generation'
 
 METHODS = ('brainstorming', 'futures_wheel', '2x2matrix')
-REQUIRED_FIELDS = {'method', 'scenario', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
+REQUIRED_FIELDS = {'method', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
 
 
-def validate_task(task_name, task):
+def validate_task(task):
     models_path = PROJECT_DIR/'data/models.json'
     with open(models_path, encoding='utf-8') as f:
         models = json.load(f)
 
-    missing_fields = REQUIRED_FIELDS - task.keys()
+    context_field = 'topic' if task.get('method') == '2x2matrix' else 'scenario'
+    missing_fields = (REQUIRED_FIELDS | {context_field}) - task.keys()
     if missing_fields:
-        return f'{task_name}: missing fields {sorted(missing_fields)}.'
+        raise ValueError(f'Missing fields {sorted(missing_fields)}.')
 
     if task['method'] not in METHODS:
-        return f'{task_name}: unknown generation method {task["method"]!r}. Choose one of {METHODS}.'
-
-    if task['method'] == '2x2matrix':
-        try:
-            load_keydrivers(task['scenario'])
-        except (ValueError, OSError) as error:
-            return f'{task_name}: {error}'
+        raise ValueError(f'Unknown generation method {task["method"]!r}. Choose one of {METHODS}.')
 
     model = task['model']
     if not isinstance(model, str) or model not in models:
-        return f'{task_name}: model {model!r} is not defined in data/models.json.'
+        raise ValueError(f'Model {model!r} is not defined in data/models.json.')
     model_config = models[model]
 
     reasoning_effort = task['reasoning_effort']
     if reasoning_effort not in model_config['effort']:
-        return (
-            f'{task_name}: reasoning_effort {reasoning_effort!r} is not supported by {model}. '
+        raise ValueError(
+            f'reasoning_effort {reasoning_effort!r} is not supported by {model}. '
             f'Choose one of {model_config["effort"]}.'
         )
 
     temperature = task.get('temperature')
     if temperature is not None:
         if type(temperature) not in (int, float) or not 0 <= temperature <= 2:
-            return f'{task_name}: temperature must be a number between 0 and 2, or None.'
+            raise ValueError('temperature must be a number between 0 and 2, or None.')
         if model_config['temperature'] != 'enabled':
-            return f'{task_name}: {model} does not support temperature. Omit it or set it to None.'
+            raise ValueError(f'{model} does not support temperature. Omit it or set it to None.')
         if model.startswith('gpt-6') and reasoning_effort != 'none':
-            return f'{task_name}: {model} supports temperature only with reasoning_effort="none".'
-
-    return None
+            raise ValueError(f'{model} supports temperature only with reasoning_effort="none".')
 
 
 def get_runs_dir(method):
@@ -82,20 +75,16 @@ def save_responses(result, savename):
     print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
-def run_generation(taskname, method, scenario, stakeholder_set, savename, model, reasoning_effort, temperature=None):
-    if method not in METHODS:
-        raise NotImplementedError(f'Generation method {method!r} is not implemented.')
-
-    factors = load_factors(scenario, stakeholder_set) # factors are scenario and stakeholder set
-    if method == '2x2matrix':
-        factors['keydrivers'] = load_keydrivers(scenario)
+def run_generation(taskname, method, topic, stakeholder_set, savename, model, reasoning_effort, temperature=None):
+    # factors are scenario, stakeholder set and key drivers (if applicable)
+    factors = load_factors(topic, stakeholder_set, method)
     
     print(f"Running {method} with {len(factors['stakeholders'])} stakeholder agents")
 
     metadata = {
         'task': taskname,
         'method': method,
-        'scenario': factors['scenario_name'],
+        'topic': factors['topic'],
         'stakeholder_set': stakeholder_set,
         'structure': 'Ensemble',
         'model': {
@@ -107,7 +96,7 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
 
     usage_monitor = UsageMonitor('generation', taskname, savename, model, factors['stakeholders'])
     usage_monitor.context['method'] = method
-    usage_monitor.context['scenario'] = factors['scenario_name']
+    usage_monitor.context['topic'] = factors['topic']
 
     def save_progress(generated):
         result = {
@@ -130,11 +119,13 @@ def run_generation(taskname, method, scenario, stakeholder_set, savename, model,
                 on_round_completed=save_progress,
                 on_round_failed=save_progress,
             )
-        else:
+        elif method == '2x2matrix':
             generated = run_2x2matrix(
                 factors, model, reasoning_effort, temperature, usage_monitor,
                 on_failed=save_progress,
             )
+        else:
+            raise NotImplementedError(f'Generation method {method!r} is not implemented.')
     finally:
         usage_monitor.wait_for_callbacks()
         usage_monitor.print_summary()

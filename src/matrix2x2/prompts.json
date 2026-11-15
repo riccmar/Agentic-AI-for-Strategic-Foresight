@@ -11,9 +11,9 @@
   ],
   "agent_format": [
     "Write in English and return exactly four JSONL objects, one complete object per line.",
-    "Each object must contain exactly these keys: 'quadrant-id' and 'narrative'.",
+    "Each object must contain exactly these keys: 'quadrant-id' and 'scenario'.",
     "Use each supplied integer quadrant-id exactly once and keep its assigned endpoint combination.",
-    "The narrative must be a nonempty string.",
+    "The scenario must be a nonempty string.",
     "Return only the requested JSONL, without an enclosing array, Markdown code fences, or introductory or closing text."
   ],
   "agent_input_context": [

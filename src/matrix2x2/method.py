@@ -30,7 +30,7 @@ def prepare_prompt(factors, prompts, quadrants):
     }
     return '\n\n'.join([
         prompts['agent_task'], prompts['agent_format'],
-        f"{prompts['agent_input_context']} {factors['scenario_name']}",
+        f"{prompts['agent_input_context']} {factors['topic']}",
         f"{prompts['agent_input_drivers']}\n{json.dumps(axes, ensure_ascii=False)}",
         f"{prompts['agent_input_quadrants']}\n{json.dumps(quadrants, ensure_ascii=False)}",
     ])
@@ -43,8 +43,7 @@ def run_2x2matrix(factors, model, reasoning_effort, temperature, usage_monitor, 
     matrix = {
         'stage': 'scenario_narratives',
         'keydrivers': factors['keydrivers'],  # First driver is X, second is Y.
-        'quadrants': quadrants,
-        'prompt': prompt,
+        'quadrants': quadrants
     }
 
     model_kwargs = {'reasoning_effort': reasoning_effort}
@@ -123,7 +122,7 @@ def parse_scenarios(response):
         raise ValueError('Expected a nonempty JSONL response with four scenarios.')
 
     scenarios = {}
-    expected_fields = {'quadrant-id', 'narrative'}
+    expected_fields = {'quadrant-id', 'scenario'}
     for line_number, line in enumerate(response.splitlines(), start=1):
         if not line.strip():
             continue
@@ -140,8 +139,8 @@ def parse_scenarios(response):
             raise ValueError(f'Line {line_number}: quadrant-id must be an integer from 1 to 4.')
         if str(quadrant_id) in scenarios:
             raise ValueError(f'Line {line_number}: repeated quadrant-id {quadrant_id}.')
-        if not isinstance(scenario['narrative'], str) or not scenario['narrative'].strip():
-            raise ValueError(f'Line {line_number}: narrative must be a nonempty string.')
+        if not isinstance(scenario['scenario'], str) or not scenario['scenario'].strip():
+            raise ValueError(f'Line {line_number}: scenario must be a nonempty string.')
         scenarios[str(quadrant_id)] = scenario
 
     missing = set('1234') - scenarios.keys()

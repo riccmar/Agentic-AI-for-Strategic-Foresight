@@ -1,6 +1,6 @@
 {
     "Artificial intelligence on work": {
-        "description": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks. The focus is on consequences for work, employment, and occupational roles.",
+        "scenario": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks. The focus is on consequences for work, employment, and occupational roles.",
         "keydrivers": [
             {
                 "name": "AI automation capability for workplace tasks",
@@ -36,6 +36,9 @@
     },
 
     "Data centers on local communities": {
-        "description": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surrounding local community over the next twenty years."
+        "scenario": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surrounding local community over the next twenty years.",
+        "keydrivers": [
+
+        ]
     }
 }
