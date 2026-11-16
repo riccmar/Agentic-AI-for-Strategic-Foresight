@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from brainstorming.method import run_brainstorming
+from listing.method import run_listing
 from futures_wheel.method import run_futures_wheel
 from matrix2x2.method import run_2x2matrix
 from scripts.usage_monitor import UsageMonitor
@@ -11,7 +11,7 @@ from scripts.utils import load_factors
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 RUNS_DIR = PROJECT_DIR / 'data/runs/generation'
 
-METHODS = ('brainstorming', 'futures_wheel', '2x2matrix')
+METHODS = ('listing', 'futures_wheel', '2x2matrix')
 REQUIRED_FIELDS = {'method', 'topic', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
 
 
@@ -30,7 +30,7 @@ def validate_task(task, allowed_methods=METHODS):
     if type(task['n_runs']) is not int or task['n_runs'] < 1:
         raise ValueError('n_runs must be a positive integer.')
 
-    if task['method'] in ('brainstorming', 'futures_wheel'):
+    if task['method'] in ('listing', 'futures_wheel'):
         if task.get('scenario_mode') not in ('original', 'generated'):
             raise ValueError('scenario_mode must be original or generated.')
         if task['scenario_mode'] == 'generated':
@@ -134,8 +134,8 @@ def run_generation(taskname, method, topic, stakeholder_set, savename, model, re
         return result
 
     try:
-        if method == 'brainstorming':
-            generated = run_brainstorming(
+        if method == 'listing':
+            generated = run_listing(
                 factors, model, reasoning_effort, temperature, usage_monitor,
                 on_failed=save_progress,
             )

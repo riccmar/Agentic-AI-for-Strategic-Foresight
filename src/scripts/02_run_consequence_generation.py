@@ -17,7 +17,7 @@ TASKS = {
     },
 
     'task2': {
-        'method': 'brainstorming',
+        'method': 'listing',
         'topic': 'Artificial intelligence on work',
         'stakeholder_set': 'ai_impacts_small',
         'scenario_mode': 'generated',
@@ -39,7 +39,7 @@ def main():
         print(f'--- Task: {task_name} ---')
 
         try:
-            validate_task(task, allowed_methods=('brainstorming', 'futures_wheel'))
+            validate_task(task, allowed_methods=('listing', 'futures_wheel'))
             
             quadrant_ids = [None] if task['scenario_mode'] == 'original' else task['quadrant_ids']
             for quadrant_id in quadrant_ids:

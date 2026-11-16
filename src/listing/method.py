@@ -8,7 +8,7 @@ from scripts.usage_monitor import AgentUsageCallback
 from scripts.utils import load_prompts
 
 
-def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monitor, on_failed=None):
+def run_listing(factors, model, reasoning_effort, temperature, usage_monitor, on_failed=None):
     prompts = load_prompts(Path(__file__).with_name('prompts.json'))
     stakeholders = factors['stakeholders']
 
