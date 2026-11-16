@@ -6,6 +6,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 
 TOPICS_PATH = PROJECT_DIR / 'data/topics.json'
 STAKEHOLDER_PATH = PROJECT_DIR / 'data/stakeholder_sets.json'
+RUNS_PATH = PROJECT_DIR / 'data/runs/generation/2x2matrix'
 
 
 def load_factors(topic, stakeholder_set, method):
@@ -19,8 +20,8 @@ def load_factors(topic, stakeholder_set, method):
         raise ValueError(f'Stakeholder set {stakeholder_set} is empty.')
 
     return {
-        'scenario': topics[topic].get('scenario'),
         'topic': topic,
+        'scenario': topics[topic].get('scenario'),
         'stakeholders': stakeholders,
         'keydrivers': load_keydrivers(topic) if method == '2x2matrix' else None
     }
@@ -62,3 +63,53 @@ def load_keydrivers(topic):
         validated.append({'id': driver_id, **driver})
 
     return validated
+
+def prepare_scenario_inputs(task, quadrant_id=None):
+    mode = task.get('scenario_mode')
+    if mode not in ('original', 'generated'):
+        raise ValueError('scenario_mode must be original or generated.')
+
+    factors = load_factors(task['topic'], task['stakeholder_set'], task['method'])
+    if mode == 'original':
+        scenario = factors['scenario']
+
+        if not isinstance(scenario, str) or not scenario.strip():
+            raise ValueError(f'Topic {task["topic"]!r} needs a nonempty original scenario.')
+        
+        factors['scenarios'] = {stakeholder_id: scenario for stakeholder_id in factors['stakeholders']}
+        return factors, {'scenario_mode': mode, 'scenario_run': None, 'quadrant_id': None}
+
+    if type(quadrant_id) is not int or quadrant_id not in (1, 2, 3, 4):
+        raise ValueError('quadrant_id must be an integer from 1 to 4.')
+    
+    scenario_run = task.get('scenario_run')
+    if not isinstance(scenario_run, str) or not scenario_run.strip():
+        raise ValueError('Generated mode requires a scenario_run file path.')
+    
+    source_path = RUNS_PATH / scenario_run
+    with source_path.open(encoding='utf-8') as f:
+        source = json.load(f)
+    if not isinstance(source, dict) or source.get('method') != '2x2matrix' or source.get('status') != 'complete':
+        raise ValueError('scenario_run must contain a completed 2x2matrix run.')
+    if source.get('topic', source.get('scenario')) != task['topic']:
+        raise ValueError('The matrix run topic does not match the selected topic.')
+    if source.get('stakeholder_set') != task['stakeholder_set']:
+        raise ValueError('The matrix run stakeholder set does not match the selected set.')
+    agents = source.get('agents')
+    if not isinstance(agents, dict) or set(agents) != set(factors['stakeholders']):
+        raise ValueError('The matrix run must contain exactly the selected stakeholder IDs.')
+
+    scenarios = {}
+    for stakeholder_id, agent in agents.items():
+        entries = agent.get('scenarios') if isinstance(agent, dict) else None
+        entry = entries.get(str(quadrant_id)) if isinstance(entries, dict) else None
+        if not isinstance(entry, dict) or type(entry.get('quadrant-id')) is not int or entry['quadrant-id'] != quadrant_id:
+            raise ValueError(f'Missing or invalid quadrant {quadrant_id} for {stakeholder_id}.')
+
+        scenario = entry.get('scenario')
+        if not isinstance(scenario, str) or not scenario.strip():
+            raise ValueError(f'Empty scenario for {stakeholder_id}, quadrant {quadrant_id}.')
+        scenarios[stakeholder_id] = scenario
+
+    context = {'scenario_mode': mode, 'scenario_run': scenario_run, 'quadrant_id': quadrant_id}
+    return {**factors, 'scenarios': scenarios}, context

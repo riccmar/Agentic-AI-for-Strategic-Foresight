@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from scripts.api_keys import load_keys
-from scripts.generation_methods import get_runs_dir, run_generation, validate_task
+from scripts.generation_methods import run_generation, validate_task
 
 
 METHOD = '2x2matrix'
@@ -14,8 +14,7 @@ TASKS = {
         'model': 'gpt-6-luna',
         'reasoning_effort': 'none',
         'temperature': 1.0,
-        'n_runs': 1,
-        'repeat': True
+        'n_runs': 1
     }
 }
 
@@ -28,19 +27,12 @@ def main():
         print(f'--- Task: {task_name} ---')
 
         try:
-            validate_task({**task, 'method': METHOD})
-
-            runs_dir = get_runs_dir(METHOD)
+            validate_task({**task, 'method': METHOD}, allowed_methods=('2x2matrix',))
 
             for i in range(task['n_runs']):
                 print(f'Executing run {i + 1} of {task["n_runs"]}')
 
                 savename = f'{task_name}_run{i + 1}_{execution_timestamp}'.replace('/', '-')
-
-                existing_run = any(runs_dir.glob(f'{task_name}_run{i + 1}_*.json'))
-                if existing_run and not task.get('repeat', False):
-                    print(f'Skipping completed run {task_name}_run{i + 1}')
-                    continue
 
                 run_generation(
                     task_name,
@@ -51,7 +43,7 @@ def main():
                 )
 
         except Exception as error:
-            print(f'Task {task_name} failed: {error}')
+            print(f'Task {task_name} failed:\n{error}')
 
         print()
 

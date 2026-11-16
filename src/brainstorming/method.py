@@ -1,5 +1,3 @@
-"""Generate systemic consequences with independent stakeholder agents."""
-
 import json
 from pathlib import Path
 
@@ -10,12 +8,8 @@ from scripts.usage_monitor import AgentUsageCallback
 from scripts.utils import load_prompts
 
 
-def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monitor):
+def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monitor, on_failed=None):
     prompts = load_prompts(Path(__file__).with_name('prompts.json'))
-    prompt = ' '.join([
-        prompts['agent_task'], prompts['agent_format'],
-        prompts['agent_input'], factors['scenario'],
-    ])
     stakeholders = factors['stakeholders']
 
     model_kwargs = {'reasoning_effort': reasoning_effort}
@@ -24,6 +18,10 @@ def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monit
 
     agents = {}
     for stakeholder_id, stakeholder in stakeholders.items():
+        prompt = ' '.join([
+            prompts['agent_task'], prompts['agent_format'],
+            prompts['agent_input'], factors['scenarios'][stakeholder_id],
+        ])
         callback = AgentUsageCallback(usage_monitor, stakeholder_id)
         agent_kwargs = {
             **model_kwargs,
@@ -42,22 +40,39 @@ def run_brainstorming(factors, model, reasoning_effort, temperature, usage_monit
     usage_monitor.expect_round()
     structure.process()
 
-    return {'agents': process_responses(agents)}
+    return {'status': 'complete', 'agents': process_responses(agents, usage_monitor, on_failed)}
 
 
-def process_responses(agents):
+def process_responses(agents, usage_monitor, on_failed=None):
     agent_responses = {}
     for stakeholder_id, agent in agents.items():
-        if not agent.responses or not agent.responses[-1]:
-            raise RuntimeError(f'No response from {stakeholder_id}; run was not saved.')
+        raw_response = agent.responses[-1] if agent.responses else None
 
         try:
-            consequences = parse_consequences(agent.responses[-1])
+            consequences = parse_consequences(raw_response)
         except ValueError as error:
-            raise RuntimeError(
-                f'Invalid consequences from {stakeholder_id}; run was not saved. {error}\n'
-                f'Raw response:\n{agent.responses[-1]}'
-            ) from error
+            message = f'Invalid consequences from {stakeholder_id}; run was not accepted.\n{error}'
+            if on_failed is not None:
+                usage_monitor.wait_for_callbacks()
+                failure = {
+                    'status': 'failed',
+                    'failed_stakeholder': stakeholder_id,
+                    'error': str(error),
+                    'agents': {
+                        agent_id: {
+                            'system_instructions': failed_agent.system_instructions,
+                            'raw_response': failed_agent.responses[-1] if failed_agent.responses else None,
+                        }
+                        for agent_id, failed_agent in agents.items()
+                    },
+                }
+                try:
+                    on_failed(failure)
+                except OSError as save_error:
+                    message += f'\nCould not save failure diagnostics: {save_error}\nRaw response:\n{raw_response}'
+            else:
+                message += f'\nRaw response:\n{raw_response}'
+            raise RuntimeError(message) from error
 
         agent_responses[stakeholder_id] = {
             'system_instructions': agent.system_instructions,
@@ -67,7 +82,20 @@ def process_responses(agents):
     return agent_responses
 
 
+def decode_response_object(pairs):
+    entry = {}
+    for field, value in pairs:
+        if field in entry:
+            raise ValueError(f'Repeated field {field!r}.')
+        entry[field] = value
+
+    return entry
+
+
 def parse_consequences(response):
+    if not isinstance(response, str) or not response.strip():
+        raise ValueError('Expected a nonempty JSONL response with consequences.')
+
     consequences = []
     expected_fields = {'systemic-consequence-id', 'systemic-consequence', 'significant-impact'}
 
@@ -76,9 +104,11 @@ def parse_consequences(response):
             continue
 
         try:
-            consequence = json.loads(line)
+            consequence = json.loads(line, object_pairs_hook=decode_response_object)
         except json.JSONDecodeError as error:
             raise ValueError(f'Line {line_number} is not valid JSON: {error.msg}.') from error
+        except ValueError as error:
+            raise ValueError(f'Line {line_number}: {error}') from error
 
         if not isinstance(consequence, dict):
             raise ValueError(

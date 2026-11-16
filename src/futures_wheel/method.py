@@ -120,12 +120,12 @@ def prepare_stakeholder_prompts(factors, prompts, round_number, previous_respons
     stakeholder_prompts = {}
     for stakeholder_id in factors['stakeholders']:
         if round_number == 1:
-            round_input = factors['scenario']
+            round_input = factors['scenarios'][stakeholder_id]
         else:
             paths = []
             for first in previous_responses[stakeholder_id]['consequences'].values():
                 first_path = {
-                    'scenario': factors['scenario'],
+                    'scenario': factors['scenarios'][stakeholder_id],
                     'first-order-id': first['id'],
                     'first-order-implication': first['text'],
                 }
