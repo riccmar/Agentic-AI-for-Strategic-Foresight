@@ -4,14 +4,14 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
-TOPICS_PATH = PROJECT_DIR / 'data/topics.json'
+DOMAINS_PATH = PROJECT_DIR / 'data/domains.json'
 STAKEHOLDER_PATH = PROJECT_DIR / 'data/stakeholder_sets.json'
 RUNS_PATH = PROJECT_DIR / 'data/runs/generation/2x2matrix'
 
 
-def load_factors(topic, stakeholder_set, method):
-    with open(TOPICS_PATH, encoding='utf-8') as f:
-        topics = json.load(f)
+def load_factors(domain, stakeholder_set, method):
+    with open(DOMAINS_PATH, encoding='utf-8') as f:
+        domains = json.load(f)
     with open(STAKEHOLDER_PATH, encoding='utf-8') as f:
         stakeholder_sets = json.load(f)
 
@@ -20,10 +20,14 @@ def load_factors(topic, stakeholder_set, method):
         raise ValueError(f'Stakeholder set {stakeholder_set} is empty.')
 
     return {
-        'topic': topic,
-        'scenario': topics[topic].get('scenario'),
+        'domain': domain,
+        'guiding_question': domains[domain].get('guiding_question'),
+        'time_horizon': domains[domain].get('time_horizon'),
+        'intended_user': domains[domain].get('intended_user'),
+        'geographic_scope': domains[domain].get('geographic_scope'),
+        'scenario': domains[domain].get('scenario'),
         'stakeholders': stakeholders,
-        'keydrivers': load_keydrivers(topic) if method == '2x2matrix' else None
+        'keydrivers': load_keydrivers(domain) if method == '2x2matrix' else None
     }
 
 
@@ -33,15 +37,15 @@ def load_prompts(path):
     return {name: ' '.join(parts) for name, parts in prompts.items()}
 
 
-def load_keydrivers(topic):
-    with open(TOPICS_PATH, encoding='utf-8') as f:
-        topics = json.load(f)
-    if topic not in topics or not topics[topic].get('keydrivers'):
-        raise ValueError(f'No key drivers are defined for topic {topic!r}.')
+def load_keydrivers(domain):
+    with open(DOMAINS_PATH, encoding='utf-8') as f:
+        domains = json.load(f)
+    if domain not in domains or not domains[domain].get('keydrivers'):
+        raise ValueError(f'No key drivers are defined for domain {domain!r}.')
 
-    drivers = topics[topic]['keydrivers']
+    drivers = domains[domain]['keydrivers']
     if not isinstance(drivers, list) or len(drivers) != 2:
-        raise ValueError(f'Topic {topic!r} must define exactly two key drivers in X, Y order.')
+        raise ValueError(f'Domain {domain!r} must define exactly two key drivers in X, Y order.')
 
     validated = []
     for driver_id, driver in enumerate(drivers, start=1):
@@ -69,12 +73,12 @@ def prepare_scenario_inputs(task, quadrant_id=None):
     if mode not in ('original', 'generated'):
         raise ValueError('scenario_mode must be original or generated.')
 
-    factors = load_factors(task['topic'], task['stakeholder_set'], task['method'])
+    factors = load_factors(task['domain'], task['stakeholder_set'], task['method'])
     if mode == 'original':
         scenario = factors['scenario']
 
         if not isinstance(scenario, str) or not scenario.strip():
-            raise ValueError(f'Topic {task["topic"]!r} needs a nonempty original scenario.')
+            raise ValueError(f'Domain {task["domain"]!r} needs a nonempty original scenario.')
         
         factors['scenarios'] = {stakeholder_id: scenario for stakeholder_id in factors['stakeholders']}
         return factors, {'scenario_mode': mode, 'scenario_run': None, 'quadrant_id': None}
@@ -91,8 +95,8 @@ def prepare_scenario_inputs(task, quadrant_id=None):
         source = json.load(f)
     if not isinstance(source, dict) or source.get('method') != '2x2matrix' or source.get('status') != 'complete':
         raise ValueError('scenario_run must contain a completed 2x2matrix run.')
-    if source.get('topic', source.get('scenario')) != task['topic']:
-        raise ValueError('The matrix run topic does not match the selected topic.')
+    if source.get('domain') != task['domain']:
+        raise ValueError('The matrix run domain does not match the selected domain.')
     if source.get('stakeholder_set') != task['stakeholder_set']:
         raise ValueError('The matrix run stakeholder set does not match the selected set.')
     agents = source.get('agents')

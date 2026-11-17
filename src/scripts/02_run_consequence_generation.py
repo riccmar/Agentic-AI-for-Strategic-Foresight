@@ -7,7 +7,7 @@ from scripts.utils import prepare_scenario_inputs
 TASKS = {
     'task1': {
         'method': 'futures_wheel',
-        'topic': 'Artificial intelligence on work',
+        'domain': 'Artificial intelligence on work',
         'stakeholder_set': 'ai_impacts_v1',
         'scenario_mode': 'original',
         'model': 'gpt-6-luna',
@@ -18,7 +18,7 @@ TASKS = {
 
     'task2': {
         'method': 'listing',
-        'topic': 'Artificial intelligence on work',
+        'domain': 'Artificial intelligence on work',
         'stakeholder_set': 'ai_impacts_small',
         'scenario_mode': 'generated',
         'scenario_run': 'task1_run1_20261115_184135.json',
@@ -55,7 +55,7 @@ def main():
                         run_generation(
                             task_name,
                             task['method'],
-                            task['topic'], task['stakeholder_set'],
+                            task['domain'], task['stakeholder_set'],
                             savename,
                             task['model'], task['reasoning_effort'], task.get('temperature'),
                             factors=factors,

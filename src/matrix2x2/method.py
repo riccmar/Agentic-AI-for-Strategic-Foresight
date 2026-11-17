@@ -30,7 +30,7 @@ def prepare_prompt(factors, prompts, quadrants):
     }
     return '\n\n'.join([
         prompts['agent_task'], prompts['agent_format'],
-        f"{prompts['agent_input_context']} {factors['topic']}",
+        f"{prompts['agent_input_context']} {factors['domain']}",
         f"{prompts['agent_input_drivers']}\n{json.dumps(axes, ensure_ascii=False)}",
         f"{prompts['agent_input_quadrants']}\n{json.dumps(quadrants, ensure_ascii=False)}",
     ])

@@ -9,7 +9,7 @@ METHOD = '2x2matrix'
 
 TASKS = {
     'task1': {
-        'topic': 'Artificial intelligence on work',
+        'domain': 'Artificial intelligence on work',
         'stakeholder_set': 'ai_impacts_small',
         'model': 'gpt-6-luna',
         'reasoning_effort': 'none',
@@ -37,7 +37,7 @@ def main():
                 run_generation(
                     task_name,
                     METHOD,
-                    task['topic'], task['stakeholder_set'],
+                    task['domain'], task['stakeholder_set'],
                     savename,
                     task['model'], task['reasoning_effort'], task.get('temperature'),
                 )

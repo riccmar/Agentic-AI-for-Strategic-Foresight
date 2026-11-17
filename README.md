@@ -15,19 +15,25 @@ without the first stage. Agents do not exchange outputs or use a moderator.
 Generated futures and consequences are hypothetical possibilities, not predictions.
 
 
-## Topics and stakeholders
+## Domains and stakeholders
 
-`data/topics.json` defines the two topics, their original scenarios, and fixed matrix
-drivers. `data/stakeholder_sets.json` defines stakeholder personas.
+`data/domains.json` defines the two domains, their framing fields, original scenarios,
+and fixed matrix drivers. `data/stakeholder_sets.json` defines stakeholder personas.
 
-| Topic key                           | Full stakeholder set   | Agents |
+| Domain key                          | Full stakeholder set   | Agents |
 | ----------------------------------- | ---------------------- | ------ |
 | `Artificial intelligence on work`   | `ai_impacts_v1`        | 9      |
 | `Data centers on local communities` | `local_communities_v1` | 9      |
 
-Both topics have original scenario definitions and two key drivers required for matrix 
-generation. Other candidate drivers and their scores remain in 
+Both domains have original scenario definitions. Matrix generation requires two key
+drivers; the data-center domain currently has an empty driver list. Other candidate
+drivers and their scores remain in
 `data/candidate_drivers.json`, which generation does not load.
+
+Each domain includes `guiding_question`, `time_horizon`, `intended_user`, and
+`geographic_scope`. The horizon is currently `20 years`; intended user and geographic
+scope are `null` until defined. These fields are loaded as domain metadata; prompts
+currently use the existing scenario text and fixed 20-year matrix instruction.
 
 
 ## Repository structure
@@ -35,7 +41,7 @@ generation. Other candidate drivers and their scores remain in
 ```text
 Agentic-AI-for-Strategic-Foresight/
 ├── data/
-│   ├── topics.json              # Topics, original scenarios, and fixed matrix drivers
+│   ├── domains.json             # Domain framing, original scenarios, and fixed matrix drivers
 │   ├── stakeholder_sets.json    # Stakeholder personas and test subsets
 │   ├── candidate_drivers.json   # Other candidate drivers preserved for future use
 │   ├── models.json              # Model names and allowed generation parameters
@@ -74,7 +80,7 @@ Agentic-AI-for-Strategic-Foresight/
 ## How to use
 
 With the environment active and `keys.json` configured, edit `TASKS` in the relevant
-runner. Required fields for every task are: `topic`, `stakeholder_set`, `model`,
+runner. Required fields for every task are: `domain`, `stakeholder_set`, `model`,
 `reasoning_effort`, `temperature`, and `n_runs`.
 
 Model parameters are validated before generation. Omit `temperature` or set it to
@@ -85,7 +91,7 @@ Model parameters are validated before generation. Omit `temperature` or set it t
 
 Edit `src/scripts/01_run_scenario_generation.py`. Its fixed `METHOD` is `2x2matrix`.
 
-The selected topic must define exactly two `keydrivers` in X, Y order. Each driver
+The selected domain must define exactly two `keydrivers` in X, Y order. Each driver
 needs `low` and `high` endpoints containing a label and description. All agents use
 the same drivers and endpoint combinations:
 
@@ -96,7 +102,7 @@ the same drivers and endpoint combinations:
 | 3           | high       | low        |
 | 4           | high       | high       |
 
-Each agent receives the topic name, fixed drivers, quadrant definitions, and a
+Each agent receives the domain name, fixed drivers, quadrant definitions, and a
 20-year horizon. It returns four JSONL objects with exactly `quadrant-id` and
 `scenario`. A full nine-agent run produces 36 stakeholder-specific scenario narratives.
 
@@ -112,15 +118,17 @@ Edit `src/scripts/02_run_consequence_generation.py`. In addition to the common
 fields, each task sets `method` to `listing` or `futures_wheel` and chooses a
 `scenario_mode`:
 
-- **`original`:** every agent receives the same original `scenario` from the topic
+- **`original`:** every agent receives the same original `scenario` from the domain
   definition. No matrix result is needed.
 - **`generated`:** set `scenario_run` to a completed matrix result filename relative
   to `data/runs/generation/2x2matrix/`, and `quadrant_ids` to a nonempty list of
   distinct integers from 1 to 4.
 
-Generated mode requires a matching topic, stakeholder set, and exact stakeholder
-IDs. Each selected quadrant uses **each stakeholder's own narrative** from the
-matrix run; selecting all four runs four consequence sets per repetition.
+Generated mode requires a matching domain, stakeholder set, and exact stakeholder
+IDs. Older matrix results with a `topic` field (or the earlier domain-name `scenario`
+field) remain readable; new results use `domain`. Each selected quadrant uses
+**each stakeholder's own narrative** from the matrix run; selecting all four runs
+four consequence sets per repetition.
 Agents are recreated with the same personas, while the saved scenarios provide
 continuity between stages.
 

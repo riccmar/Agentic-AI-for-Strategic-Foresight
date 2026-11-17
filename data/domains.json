@@ -1,5 +1,9 @@
 {
     "Artificial intelligence on work": {
+        "guiding_question": "How might artificial intelligence affect work and its stakeholders?",
+        "time_horizon": "20 years",
+        "intended_user": null,
+        "geographic_scope": null,
         "scenario": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks. The focus is on consequences for work, employment, and occupational roles.",
         "keydrivers": [
             {
@@ -36,6 +40,10 @@
     },
 
     "Data centers on local communities": {
+        "guiding_question": "How might the development and operation of data centers affect local communities?",
+        "time_horizon": "20 years",
+        "intended_user": null,
+        "geographic_scope": null,
         "scenario": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surrounding local community over the next twenty years.",
         "keydrivers": [
 

@@ -12,7 +12,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 RUNS_DIR = PROJECT_DIR / 'data/runs/generation'
 
 METHODS = ('listing', 'futures_wheel', '2x2matrix')
-REQUIRED_FIELDS = {'method', 'topic', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
+REQUIRED_FIELDS = {'method', 'domain', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
 
 
 def validate_task(task, allowed_methods=METHODS):
@@ -89,17 +89,17 @@ def save_responses(result, savename):
     print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
-def run_generation(taskname, method, topic, stakeholder_set, savename, model, reasoning_effort, temperature=None, factors=None, scenario_context=None):
+def run_generation(taskname, method, domain, stakeholder_set, savename, model, reasoning_effort, temperature=None, factors=None, scenario_context=None):
     # factors are scenario, stakeholder set and key drivers (if applicable)
     if factors is None:
-        factors = load_factors(topic, stakeholder_set, method)
+        factors = load_factors(domain, stakeholder_set, method)
     
     print(f"Running {method} with {len(factors['stakeholders'])} stakeholder agents")
 
     metadata = {
         'task': taskname,
         'method': method,
-        'topic': factors['topic'],
+        'domain': factors['domain'],
         'stakeholder_set': stakeholder_set,
         'structure': 'Ensemble',
         'model': {
@@ -113,7 +113,7 @@ def run_generation(taskname, method, topic, stakeholder_set, savename, model, re
 
     usage_monitor = UsageMonitor('generation', taskname, savename, model, factors['stakeholders'])
     usage_monitor.context['method'] = method
-    usage_monitor.context['topic'] = factors['topic']
+    usage_monitor.context['domain'] = factors['domain']
     if scenario_context is not None:
         usage_monitor.context.update(scenario_context)
 
