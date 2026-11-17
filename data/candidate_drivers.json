@@ -1,47 +1,143 @@
 {
-    "Artificial intelligence on work": {
-        "scenario": "Artificial intelligence on work",
-        "candidates": [
-            {
-                "name": "Employers’ choices about how to divide work between people and AI",
-                "impact": 5,
-                "likelihood": 2
-            },
-            {
-                "name": "Workers’ influence over how AI is introduced and used at work",
-                "impact": 4,
-                "likelihood": 2
-            },
-            {
-                "name": "Education and training systems’ ability to prepare people for changes in work",
-                "impact": 4,
-                "likelihood": 2
-            },
-            {
-                "name": "Governments’ approach to regulating AI use at work",
-                "impact": 5,
-                "likelihood": 1
-            },
-            {
-                "name": "Organizations’ financial capacity to afford AI deployment",
-                "impact": 4,
-                "likelihood": 2
-            },
-            {
-                "name": "Workers’ and employers’ trust in AI use at work",
-                "impact": 4,
-                "likelihood": 2
-            },
-            {
-                "name": "Availability of workers across occupations and regions",
-                "impact": 3,
-                "likelihood": 3
-            },
-            {
-                "name": "Availability of alternative AI providers",
-                "impact": 3,
-                "likelihood": 2
-            }
-        ]
-    }
+    "Artificial intelligence on work": [
+        {
+            "name": "Employers’ choices about how to divide work between people and AI",
+            "impact": 5,
+            "likelihood": 2
+        },
+        {
+            "name": "Workers’ influence over how AI is introduced and used at work",
+            "impact": 4,
+            "likelihood": 2
+        },
+        {
+            "name": "Education and training systems’ ability to prepare people for changes in work",
+            "impact": 4,
+            "likelihood": 2
+        },
+        {
+            "name": "Governments’ approach to regulating AI use at work",
+            "impact": 5,
+            "likelihood": 1
+        },
+        {
+            "name": "Organizations’ financial capacity to afford AI deployment",
+            "impact": 4,
+            "likelihood": 2
+        },
+        {
+            "name": "Workers’ and employers’ trust in AI use at work",
+            "impact": 4,
+            "likelihood": 2
+        },
+        {
+            "name": "Availability of workers across occupations and regions",
+            "impact": 3,
+            "likelihood": 3
+        },
+        {
+            "name": "Availability of alternative AI providers",
+            "impact": 3,
+            "likelihood": 2
+        }
+    ],
+
+    "Data centers on local communities": [
+        {
+            "name": "Capacity of the electricity supply system to meet shared demand",
+            "impact": 5,
+            "likelihood": 2,
+            "definition": "The ability of electricity generation and networks serving the area to meet the needs of the data center, residents, and other users.",
+            "relevance": "Could shape electricity service reliability, competition for available capacity, and opportunities for other local development.",
+            "uncertainty": "Whether electricity generation and network capacity keep pace with changes in shared demand over the next twenty years."
+        },
+        {
+            "name": "Capacity of the water supply system to meet shared demand",
+            "impact": 5,
+            "likelihood": 2,
+            "definition": "The ability of available water resources and water supply infrastructure to meet the needs of the data center, residents, and other users.",
+            "relevance": "Could shape water service reliability, competition between users, and opportunities for other local development.",
+            "uncertainty": "Whether water availability and supply infrastructure remain sufficient as climatic conditions and competing demands evolve over the next twenty years."
+        },
+        {
+            "name": "Allocation of electricity-system costs between the data center and other users",
+            "impact": 4,
+            "likelihood": 2,
+            "definition": "The rules determining how the costs of supplying electricity to the campus and developing the required electricity infrastructure are distributed between the operator, other electricity users and public authorities.",
+            "relevance": "Could shape electricity bills, affordability for households and local businesses, and public spending on campus-related infrastructure.",
+            "uncertainty": "Whether future tariffs and financing arrangements place more campus-related costs on the operator or distribute them more widely among other users and public authorities over the next twenty years."
+        },
+        {
+            "name": "Allocation of water-system costs between the data center and other users",
+            "impact": 4,
+            "likelihood": 2,
+            "definition": "The rules determining how the costs of supplying water to the campus and developing the required water infrastructure are distributed between the operator, other water users and public authorities.",
+            "relevance": "Could shape water bills, affordability for households and local businesses, and public spending on campus-related infrastructure.",
+            "uncertainty": "Whether future tariffs and financing arrangements place more campus-related costs on the operator or distribute them more widely among other users and public authorities over the next twenty years."
+        },
+        {
+            "name": "Energy and water efficiency of data center technologies",
+            "impact": 3,
+            "likelihood": 3,
+            "definition": "Electricity and water required by the technologies used at the campus to deliver a comparable computing workload.",
+            "relevance": "Could change pressure on shared electricity and water systems, while workload growth may offset efficiency gains.",
+            "uncertainty": "The pace of technological improvement and adoption at the campus over the next twenty years, including trade-offs between electricity and water use."
+        },
+        {
+            "name": "Environmental regulation for data centers",
+            "impact": 4,
+            "likelihood": 2,
+            "definition": "The scope and stringency of environmental rules governing data center development and operation, including requirements concerning energy, water, emissions, and noise.",
+            "relevance": "Could shape data center design and operating choices, investment in mitigation, and environmental protection for the surrounding community.",
+            "uncertainty": "Whether environmental rules become more demanding and comprehensive, remain broadly stable, or become less restrictive over the next twenty years."
+        },
+        {
+            "name": "Local communities’ influence over data center development and operation",
+            "impact": 4,
+            "likelihood": 2,
+            "definition": "Residents’ ability to influence approvals, expansion and operating conditions.",
+            "relevance": "Could shape whose priorities enter decisions and how burdens and benefits are negotiated.",
+            "uncertainty": "Whether participation gains practical influence and represents different local groups."
+        },
+        {
+            "name": "Tax arrangements determining data centers’ contributions to local public finances",
+            "impact": 5,
+            "likelihood": 2,
+            "definition": "Tax rates, exemptions and rules determining revenue retained locally.",
+            "relevance": "Could shape funding available for local services.",
+            "uncertainty": "How tax rates, exemptions and rules determining the revenue retained locally evolve over the next twenty years."
+        },
+        {
+            "name": "Competition for land between data centers and other local uses",
+            "impact": 5,
+            "likelihood": 2,
+            "definition": "The extent to which the campus, its associated infrastructure, and uses such as housing, farming, other businesses and conservation compete for suitable land in the surrounding area.",
+            "relevance": "Could shape land costs, space available for other local activities, and proximity between residents and data center infrastructure.",
+            "uncertainty": "How demand for different land uses and the availability of suitable land evolve over the next twenty years."
+        },
+        {
+            "name": "Local residents’ access to data center employment",
+            "impact": 4,
+            "likelihood": 2,
+            "definition": "The extent to which local residents can obtain employment at the data center, shaped by recruitment practices, job requirements, training opportunities, and barriers to applying.",
+            "relevance": "Could shape how employment opportunities and associated income are distributed between local residents and workers recruited from elsewhere.",
+            "uncertainty": "Whether data center jobs become more accessible to local residents or remain largely filled by workers recruited from elsewhere over the next twenty years."
+        },
+        {
+            "name": "Data center operators’ use of local suppliers",
+            "impact": 5,
+            "likelihood": 2,
+            "definition": "The extent to which the operator and its contractors purchase goods and services for campus operations, maintenance and future expansion from businesses in the surrounding area.",
+            "relevance": "Could shape opportunities for local businesses and how much campus spending supports economic activity in the surrounding community.",
+            "uncertainty": "How purchasing practices and local businesses’ ability to meet campus requirements evolve over the next twenty years, affecting the extent and continuity of local supply relationships."
+        },
+        {
+            "name": "Demand for the data center’s computing services",
+            "impact": 5,
+            "likelihood": 2,
+            "definition": "The scale and persistence of demand, from customers or the operator, for computing services to be provided by this campus.",
+            "relevance": "Could shape campus utilization, reinvestment and expansion, affecting resource demand, public revenue and business activity linked to the campus.",
+            "uncertainty": "How demand for AI and cloud services evolves over the next twenty years, and how customer choices and operators’ decisions distribute that demand between this campus and alternative facilities."
+        }
+    ]
 }
