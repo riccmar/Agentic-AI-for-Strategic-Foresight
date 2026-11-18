@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 from plurals.agent import Agent
@@ -24,24 +25,31 @@ def build_quadrants():
 
 
 def prepare_prompt(factors, prompts, quadrants):
+    for field in ('guiding_question', 'time_horizon'):
+        if not isinstance(factors.get(field), str) or not factors[field].strip():
+            raise ValueError(f'Domain {factors["domain"]!r} needs a nonempty {field}.')
+
     axes = {
         axis: {'name': driver['name'], 'endpoints': driver['endpoints']}
         for axis, driver in zip(('x', 'y'), factors['keydrivers'])
     }
-    return '\n\n'.join([
-        prompts['agent_task'], prompts['agent_format'],
-        f"{prompts['agent_input_context']} {factors['domain']}",
-        f"{prompts['agent_input_drivers']}\n{json.dumps(axes, ensure_ascii=False)}",
-        f"{prompts['agent_input_quadrants']}\n{json.dumps(quadrants, ensure_ascii=False)}",
-    ])
+    template = '\n\n'.join(section for section in prompts.values() if section)
+    return template.format(
+        guiding_question=factors['guiding_question'],
+        time_horizon=factors['time_horizon'],
+        drivers=json.dumps(axes, ensure_ascii=False),
+        quadrants=json.dumps(quadrants, ensure_ascii=False),
+    )
 
 
 def run_2x2matrix(factors, model, reasoning_effort, temperature, usage_monitor, on_failed=None):
-    prompts = load_prompts(Path(__file__).with_name('prompts.json'))
+    prompts = load_prompts(Path(__file__).with_name('prompt.json'))
     quadrants = build_quadrants()
     prompt = prepare_prompt(factors, prompts, quadrants)
     matrix = {
         'stage': 'scenario_narratives',
+        'guiding_question': factors['guiding_question'],
+        'time_horizon': factors['time_horizon'],
         'keydrivers': factors['keydrivers'],  # First driver is X, second is Y.
         'quadrants': quadrants
     }
@@ -122,8 +130,8 @@ def parse_scenarios(response):
         raise ValueError('Expected a nonempty JSONL response with four scenarios.')
 
     scenarios = {}
-    expected_fields = {'quadrant-id', 'scenario'}
-    for line_number, line in enumerate(response.splitlines(), start=1):
+    expected_fields = {'quadrant-id', 'name', 'scenario'}
+    for line_number, line in enumerate(response.split('\n'), start=1):
         if not line.strip():
             continue
         
@@ -139,11 +147,16 @@ def parse_scenarios(response):
             raise ValueError(f'Line {line_number}: quadrant-id must be an integer from 1 to 4.')
         if str(quadrant_id) in scenarios:
             raise ValueError(f'Line {line_number}: repeated quadrant-id {quadrant_id}.')
-        if not isinstance(scenario['scenario'], str) or not scenario['scenario'].strip():
-            raise ValueError(f'Line {line_number}: scenario must be a nonempty string.')
+        for field in ('name', 'scenario'):
+            if not isinstance(scenario[field], str) or not scenario[field].strip():
+                raise ValueError(f'Line {line_number}: {field} must be a nonempty string.')
+        narrative = scenario['scenario'].strip().replace('\r\n', '\n')
+        if len(re.split(r'\n(?:[ \t]*\n)+', narrative)) != 3:
+            raise ValueError(f'Line {line_number}: scenario must contain three paragraphs separated by blank lines.')
         scenarios[str(quadrant_id)] = scenario
 
     missing = set('1234') - scenarios.keys()
     if missing:
         raise ValueError(f'Missing scenarios for quadrant IDs {sorted(missing)}.')
+    
     return {str(quadrant_id): scenarios[str(quadrant_id)] for quadrant_id in range(1, 5)}

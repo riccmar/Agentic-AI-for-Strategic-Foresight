@@ -15,6 +15,15 @@ TASKS = {
         'reasoning_effort': 'none',
         'temperature': 1.0,
         'n_runs': 1
+    },
+
+    'task2': {
+        'domain': 'Data centers on local communities',
+        'stakeholder_set': 'local_communities_small',
+        'model': 'gpt-6-luna',
+        'reasoning_effort': 'none',
+        'temperature': 1.0,
+        'n_runs': 1
     }
 }
 

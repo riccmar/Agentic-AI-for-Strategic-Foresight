@@ -1,10 +1,9 @@
 {
     "Artificial intelligence on work": {
-        "guiding_question": "How might artificial intelligence affect work and its stakeholders?",
+        "guiding_question": "How might artificial intelligence affect work?",
         "time_horizon": "20 years",
-        "intended_user": null,
         "geographic_scope": null,
-        "scenario": "Over the next twenty years, organizations of different sizes, from large corporations and public institutions to small businesses, increasingly integrate AI systems into daily work. Some systems support workers, while others autonomously perform tasks. The focus is on consequences for work, employment, and occupational roles.",
+        "scenario": "Twenty years from now, AI is part of daily work in organizations ranging from small businesses to large companies and public institutions.\nSome AI systems assist employees with individual tasks, while others carry out tasks autonomously from start to finish.\nWhen AI handles routine tasks, employees can spend more time on complex work and give people more individual attention. New staff, however, have fewer opportunities to gain experience through practice.",
         "keydrivers": [
             {
                 "name": "AI automation capability for workplace tasks",
@@ -42,9 +41,8 @@
     "Data centers on local communities": {
         "guiding_question": "How might the development and operation of data centers affect local communities?",
         "time_horizon": "20 years",
-        "intended_user": null,
         "geographic_scope": null,
-        "scenario": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surrounding local community over the next twenty years.",
+        "scenario": "Twenty years from now, a large data center campus operates on the edge of a town, hosting AI and cloud computing services.\nPeople and businesses use these services to store data and run applications. The campus occupies several hectares, and its servers rely on a continuous power supply, cooling systems, and regular maintenance.\nLocal firms with maintenance contracts gain a steady source of work. For residents living closest to the campus, noise from the cooling equipment can make it harder to sleep at night.",
         "keydrivers": [
             {
                 "name": "Capacity of the electricity supply system to meet shared demand",

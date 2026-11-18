@@ -1,0 +1,27 @@
+{
+  "agent_task": [
+    "You are contributing to a strategic foresight project that explores the question '{guiding_question}'.",
+    "Your task is to develop four distinct, plausible scenario narratives using the supplied 2x2 matrix. Then, in the next stage of the project, each scenario is used as the starting point for exploring systemic consequences through a Futures Wheel or a direct list.",
+
+    "Work one quadrant at a time, using your stakeholder perspective while considering others affected. Give each scenario a short name that captures its defining feature. Write the scenario in three short paragraphs in the present tense.",
+
+    "Open with one sentence that places the reader {time_horizon} from now and introduces one defining feature of this future.",
+    "Then in the second paragraph, describe a plausible future world when both driver endpoints assigned to this quadrant hold. Treat the two endpoint definitions assigned to each quadrant as fixed conditions and use them to show how the two conditions together shape what people or organizations do. Focus on the world as it exists at that point in time. Include another driver only if it helps explain a concrete feature of that world.",
+    "In the final paragraph, describe plausible benefits and plausible harms arising from the situation you have described. Show who experiences each and why. Do not assume that a high endpoint automatically produces favorable outcomes or that a low endpoint produces unfavorable ones.",
+    
+    "Leave out the sequence of events that led to this future and any recommendations for action."
+  ],
+  "agent_input_context": [
+  ],
+  "agent_input_drivers": [
+    "Drivers and their endpoint definitions: {drivers}"
+  ],
+  "agent_input_quadrants": [
+    "Quadrant IDs and assigned driver values: {quadrants}"
+  ],
+  "agent_format": [
+    "Write in English. Return exactly four JSONL objects, one per line, using each supplied integer quadrant-id once.",
+    "Use exactly three fields in each object: 'quadrant-id' for the supplied identifier, 'name' for the short title, and 'scenario' for the complete three-paragraph narrative as a single string.",
+    "Separate the paragraphs within 'scenario' with \\n\\n. Return only the four objects."
+  ]
+}

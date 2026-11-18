@@ -30,9 +30,9 @@ and their scores are listed in `data/candidate_drivers.json`. Matrix generation 
 the selected drivers from `data/domains.json`.
 
 Each domain includes `guiding_question`, `time_horizon`, `intended_user`, and
-`geographic_scope`. The horizon is currently `20 years`; intended user and geographic
-scope are `null` until defined. These fields are loaded as domain metadata; prompts
-currently use the existing scenario text and fixed 20-year matrix instruction.
+`geographic_scope`. The matrix prompt uses the guiding question and time horizon
+from the selected domain. Both domains currently use `20 years` and leave the
+intended user and geographic scope unset.
 
 
 ## Repository structure
@@ -54,7 +54,7 @@ Agentic-AI-for-Strategic-Foresight/
 ├── src/
 │   ├── matrix2x2/
 │   │   ├── method.py            # Quadrant construction, scenario generation, and parsing
-│   │   └── prompts.json         # Matrix task, output format, and input sections
+│   │   └── prompt.json          # Matrix task, scenario template, and output format
 │   ├── listing/
 │   │   ├── method.py            # Direct consequence generation and JSONL validation
 │   │   └── prompts.json         # Listing task, output format, and scenario input
@@ -101,9 +101,14 @@ the same drivers and endpoint combinations:
 | 3           | high       | low        |
 | 4           | high       | high       |
 
-Each agent receives the domain name, fixed drivers, quadrant definitions, and a
-20-year horizon. It returns four JSONL objects with exactly `quadrant-id` and
-`scenario`. A full nine-agent run produces 36 stakeholder-specific scenario narratives.
+Each agent returns four JSONL objects with the fields `quadrant-id`, `name`, and
+`scenario`. A full nine-agent run produces 36 stakeholder-specific scenarios.
+
+**Scenario template.** Give each quadrant a short name and write its narrative as one
+string with three present-tense paragraphs. Open with one sentence locating the future
+at the time horizon and naming a defining feature. Describe how the two fixed driver
+values together shape what people or organizations do. Close with plausible benefits
+and harms, who experiences them, and why.
 
 From the repository's `src/` directory, run:
 
@@ -123,11 +128,9 @@ fields, each task sets `method` to `listing` or `futures_wheel` and chooses a
   to `data/runs/generation/2x2matrix/`, and `quadrant_ids` to a nonempty list of
   distinct integers from 1 to 4.
 
-Generated mode requires a matching domain, stakeholder set, and exact stakeholder
-IDs. Older matrix results with a `topic` field (or the earlier domain-name `scenario`
-field) remain readable; new results use `domain`. Each selected quadrant uses
-**each stakeholder's own narrative** from the matrix run; selecting all four runs
-four consequence sets per repetition.
+Generated mode requires a matching `domain`, stakeholder set, and exact stakeholder
+IDs. Each selected quadrant uses **each stakeholder's own narrative** from the
+matrix run. Selecting all four produces four consequence sets per repetition.
 Agents are recreated with the same personas, while the saved scenarios provide
 continuity between stages.
 
