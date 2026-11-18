@@ -1,7 +1,10 @@
 {
+  "project_context": [
+    "You are contributing to a strategic foresight project that explores the question '{guiding_question}'."
+  ],
   "agent_task1": [
     "This is the first layer of the Futures Wheel.",
-    "Your task is to list first order implications that could follow from the given scenario.",
+    "From your stakeholder perspective, list first-order implications that could arise directly from the scenario described below.",
     "Use the following causal relationship: 'If [scenario], then [first-order-implication].'",
     "Express the [first-order-implication] as a present certainty, not as a future possibility.",
     "List multiple distinct first order implications."
@@ -22,7 +25,8 @@
   
   "agent_task2": [
     "This is the second layer of the Futures Wheel.",
-    "Your task is to list second order implications that could follow from a given path defined by a scenario and a first order implication.",
+    "Each supplied path contains the scenario and one first-order implication.",
+    "From your stakeholder perspective, list the second-order implications that could follow from each path.",
     "Use the following causal relationship: 'If [scenario] and [first-order-implication], then [second-order-implication].'",
     "Express the [second-order-implication] as a present certainty, not as a future possibility.",
     "List multiple second order implications for each path."
@@ -43,7 +47,8 @@
 
   "agent_task3": [
     "This is the third layer of the Futures Wheel.",
-    "Your task is to list systemic consequences that could follow from a given path defined by a scenario, a first order implication, and a second order implication.",
+    "Each supplied path contains the scenario, a first-order implication, and a second-order implication that follows from it.",
+    "From your stakeholder perspective, list the systemic consequences that could follow from each path and identify one significant impact for each consequence.",
     "Use the following causal relationship:",
     "'If [scenario], then [first-order-implication] and [second-order-implication]. This results in the consequence that [systemic-consequence], leading to [significant-impact].'",
     "Express the [systemic-consequence] and [significant-impact] as present certainties, not as future possibilities.",

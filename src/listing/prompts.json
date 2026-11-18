@@ -1,6 +1,7 @@
 {
   "agent_task": [
-    "Your task is to brainstorm and list systemic consequences that could follow from the given scenario.",
+    "You are contributing to a strategic foresight project that explores the question '{guiding_question}'.",
+    "From your stakeholder perspective, list the systemic consequences that could arise from the scenario described below.",
     "Use the following causal relationship to identify the consequence and its impact. This relationship is not the output format:",
     "'If [scenario], then [systemic-consequence], leading to [significant-impact].'",
     "Express the [systemic-consequence] and [significant-impact] as present certainties, not as future possibilities.",

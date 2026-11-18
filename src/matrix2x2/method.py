@@ -43,7 +43,7 @@ def prepare_prompt(factors, prompts, quadrants):
 
 
 def run_2x2matrix(factors, model, reasoning_effort, temperature, usage_monitor, on_failed=None):
-    prompts = load_prompts(Path(__file__).with_name('prompt.json'))
+    prompts = load_prompts(Path(__file__).with_name('prompts.json'))
     quadrants = build_quadrants()
     prompt = prepare_prompt(factors, prompts, quadrants)
     matrix = {

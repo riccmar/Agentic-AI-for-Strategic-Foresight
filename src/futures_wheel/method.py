@@ -117,6 +117,10 @@ def run_round(stakeholders, prompts, model, reasoning_effort, temperature, usage
 
 
 def prepare_stakeholder_prompts(factors, prompts, round_number, previous_responses=None):
+    guiding_question = factors.get('guiding_question')
+    if not isinstance(guiding_question, str) or not guiding_question.strip():
+        raise ValueError(f'Domain {factors["domain"]!r} needs a nonempty guiding_question.')
+    project_context = prompts['project_context'].format(guiding_question=guiding_question)
     stakeholder_prompts = {}
     for stakeholder_id in factors['stakeholders']:
         if round_number == 1:
@@ -143,6 +147,7 @@ def prepare_stakeholder_prompts(factors, prompts, round_number, previous_respons
             round_input = json.dumps(paths, ensure_ascii=False)
 
         stakeholder_prompts[stakeholder_id] = ' '.join([
+            project_context,
             prompts[f'agent_task{round_number}'], prompts[f'agent_format{round_number}'],
             prompts[f'agent_input{round_number}'], round_input,
         ]).strip()
