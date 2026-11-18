@@ -46,7 +46,36 @@
         "geographic_scope": null,
         "scenario": "A large data center campus is built and operated on the edge of a town to host AI and cloud computing services. It needs a large, continuous supply of electricity, cooling systems and several hectares of land. Focus on consequences for the surrounding local community over the next twenty years.",
         "keydrivers": [
-
+            {
+                "name": "Capacity of the electricity supply system to meet shared demand",
+                "impact": 5,
+                "likelihood": 2,
+                "endpoints": {
+                    "low": {
+                        "label": "Capacity falls behind shared demand",
+                        "description": "Electricity generation or network capacity serving the town is persistently insufficient to meet the combined demand of the campus, residents and other local users."
+                    },
+                    "high": {
+                        "label": "Capacity keeps pace with shared demand",
+                        "description": "Electricity generation and network capacity serving the town are sufficient to meet the combined demand of the campus, residents and other local users, including at times of peak demand."
+                    }
+                }
+            },
+            {
+                "name": "Tax rules determining data centers’ contributions to local public finances",
+                "impact": 5,
+                "likelihood": 2,
+                "endpoints": {
+                    "low": {
+                        "label": "Limited local tax contribution",
+                        "description": "Under these tax rules, the town receives little tax revenue from the campus. This may reflect tax exemptions or rules that direct most of the revenue to other levels of government."
+                    },
+                    "high": {
+                        "label": "Substantial local tax contribution",
+                        "description": "Under these tax rules, the town receives substantial tax revenue from the campus, either through taxes it collects directly or through revenue shared by other levels of government."
+                    }
+                }
+            }
         ]
     }
 }

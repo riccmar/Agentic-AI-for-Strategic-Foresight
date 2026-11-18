@@ -25,10 +25,9 @@ and fixed matrix drivers. `data/stakeholder_sets.json` defines stakeholder perso
 | `Artificial intelligence on work`   | `ai_impacts_v1`        | 9      |
 | `Data centers on local communities` | `local_communities_v1` | 9      |
 
-Both domains have original scenario definitions. Matrix generation requires two key
-drivers; the data-center domain currently has an empty driver list. Other candidate
-drivers and their scores remain in
-`data/candidate_drivers.json`, which generation does not load.
+Both domains have an original scenario and two fixed matrix drivers. Candidate drivers 
+and their scores are listed in `data/candidate_drivers.json`. Matrix generation reads 
+the selected drivers from `data/domains.json`.
 
 Each domain includes `guiding_question`, `time_horizon`, `intended_user`, and
 `geographic_scope`. The horizon is currently `20 years`; intended user and geographic

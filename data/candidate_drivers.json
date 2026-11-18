@@ -1,6 +1,16 @@
 {
     "Artificial intelligence on work": [
         {
+            "name": "AI automation capability for workplace tasks",
+                "impact": 5,
+                "likelihood": 3
+        },
+        {
+            "name": "AI integration in workflows",
+                "impact": 5,
+                "likelihood": 2
+        },
+        {
             "name": "Employers’ choices about how to divide work between people and AI",
             "impact": 5,
             "likelihood": 2
@@ -100,7 +110,7 @@
             "uncertainty": "Whether participation gains practical influence and represents different local groups."
         },
         {
-            "name": "Tax arrangements determining data centers’ contributions to local public finances",
+            "name": "Tax rules determining data centers’ contributions to local public finances",
             "impact": 5,
             "likelihood": 2,
             "definition": "Tax rates, exemptions and rules determining revenue retained locally.",
