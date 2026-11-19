@@ -2,20 +2,18 @@
     "Artificial intelligence on work": {
         "guiding_question": "How might artificial intelligence affect work?",
         "time_horizon": "20 years",
-        "geographic_scope": null,
-        "scenario": "Twenty years from now, AI is part of daily work in organizations ranging from small businesses to large companies and public institutions.\nSome AI systems assist employees with individual tasks, while others carry out tasks autonomously from start to finish.\nWhen AI handles routine tasks, employees can spend more time on complex work and give people more individual attention. New staff, however, have fewer opportunities to gain experience through practice.",
         "keydrivers": [
             {
-                "name": "AI automation capability for workplace tasks",
+                "name": "AI automation potential for workplace tasks",
                 "impact": 5,
                 "likelihood": 3,
                 "endpoints": {
                     "low": {
-                        "label": "Partial automation",
+                        "label": "Partial automation potential",
                         "description": "AI can reliably automate a limited range of well-defined workplace tasks. Its ability to handle tasks that require adapting to unfamiliar situations or making decisions in complex situations remains limited."
                     },
                     "high": {
-                        "label": "Full automation",
+                        "label": "Full automation potential",
                         "description": "AI can reliably automate the full range of workplace tasks, including those that require adapting to unfamiliar situations and making decisions in complex situations."
                     }
                 }
@@ -35,14 +33,39 @@
                     }
                 }
             }
+        ],
+        "scenarios": [
+            {
+                "quadrant-id": 1,
+                "endpoint-values": {"AI automation potential for workplace tasks": "low", "AI integration in workflows": "low"},
+                "name": "",
+                "scenario": ""
+            },
+            {
+                "quadrant-id": 2,
+                "endpoint-values": {"AI automation potential for workplace tasks": "low", "AI integration in workflows": "high"},
+                "name": "",
+                "scenario": ""
+            },
+            {
+                "quadrant-id": 3,
+                "endpoint-values": {"AI automation potential for workplace tasks": "high", "AI integration in workflows": "low"},
+                "name": "",
+                "scenario": ""
+            },
+            {
+                "quadrant-id": 4,
+                "endpoint-values": {"AI automation potential for workplace tasks": "high", "AI integration in workflows": "high"},
+                "name": "",
+                "scenario": ""
+            }
         ]
     },
 
+    
     "Data centers on local communities": {
         "guiding_question": "How might the development and operation of data centers affect local communities?",
         "time_horizon": "20 years",
-        "geographic_scope": null,
-        "scenario": "Twenty years from now, a large data center campus operates on the edge of a town, hosting AI and cloud computing services.\nPeople and businesses use these services to store data and run applications. The campus occupies several hectares, and its servers rely on a continuous power supply, cooling systems, and regular maintenance.\nLocal firms with maintenance contracts gain a steady source of work. For residents living closest to the campus, noise from the cooling equipment can make it harder to sleep at night.",
         "keydrivers": [
             {
                 "name": "Capacity of the electricity supply system to meet shared demand",
@@ -73,6 +96,32 @@
                         "description": "Under these tax rules, the town receives substantial tax revenue from the campus, either through taxes it collects directly or through revenue shared by other levels of government."
                     }
                 }
+            }
+        ],
+        "scenarios": [
+            {
+                "quadrant-id": 1,
+                "endpoint-values": {"Capacity of the electricity supply system to meet shared demand": "low", "Tax rules determining data centers’ contributions to local public finances": "low"},
+                "name": "",
+                "scenario": ""
+            },
+            {
+                "quadrant-id": 2,
+                "endpoint-values": {"Capacity of the electricity supply system to meet shared demand": "low", "Tax rules determining data centers’ contributions to local public finances": "high"},
+                "name": "",
+                "scenario": ""
+            },
+            {
+                "quadrant-id": 3,
+                "endpoint-values": {"Capacity of the electricity supply system to meet shared demand": "high", "Tax rules determining data centers’ contributions to local public finances": "low"},
+                "name": "",
+                "scenario": ""
+            },
+            {
+                "quadrant-id": 4,
+                "endpoint-values": {"Capacity of the electricity supply system to meet shared demand": "high", "Tax rules determining data centers’ contributions to local public finances": "high"},
+                "name": "",
+                "scenario": ""
             }
         ]
     }

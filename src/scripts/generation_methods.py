@@ -3,19 +3,17 @@ from pathlib import Path
 
 from listing.method import run_listing
 from futures_wheel.method import run_futures_wheel
-from matrix2x2.method import run_2x2matrix
 from scripts.usage_monitor import UsageMonitor
-from scripts.utils import load_factors
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 RUNS_DIR = PROJECT_DIR / 'data/runs/generation'
 
-METHODS = ('listing', 'futures_wheel', '2x2matrix')
-REQUIRED_FIELDS = {'method', 'domain', 'stakeholder_set', 'model', 'reasoning_effort', 'n_runs'}
+METHODS = ('listing', 'futures_wheel')
+REQUIRED_FIELDS = {'method', 'domain', 'stakeholder_set', 'quadrant_ids', 'model', 'reasoning_effort', 'n_runs'}
 
 
-def validate_task(task, allowed_methods=METHODS):
+def validate_task(task):
     models_path = PROJECT_DIR/'data/models.json'
     with open(models_path, encoding='utf-8') as f:
         models = json.load(f)
@@ -24,23 +22,19 @@ def validate_task(task, allowed_methods=METHODS):
     if missing_fields:
         raise ValueError(f'Missing fields {sorted(missing_fields)}.')
 
-    if task['method'] not in allowed_methods:
-        raise ValueError(f'Invalid generation method {task["method"]!r}. Choose one of {allowed_methods}.')
+    if task['method'] not in METHODS:
+        raise ValueError(f'Invalid generation method {task["method"]!r}. Choose one of {METHODS}.')
 
     if type(task['n_runs']) is not int or task['n_runs'] < 1:
         raise ValueError('n_runs must be a positive integer.')
 
-    if task['method'] in ('listing', 'futures_wheel'):
-        if task.get('scenario_mode') not in ('original', 'generated'):
-            raise ValueError('scenario_mode must be original or generated.')
-        if task['scenario_mode'] == 'generated':
-            quadrant_ids = task.get('quadrant_ids')
-            if (
-                not isinstance(quadrant_ids, list) or not quadrant_ids
-                or any(type(q) is not int or q not in (1, 2, 3, 4) for q in quadrant_ids)
-                or len(set(quadrant_ids)) != len(quadrant_ids)
-            ):
-                raise ValueError('quadrant_ids must be a nonempty list of distinct integers from 1 to 4.')
+    quadrant_ids = task['quadrant_ids']
+    if (
+        not isinstance(quadrant_ids, list) or not quadrant_ids
+        or any(type(q) is not int or q not in (1, 2, 3, 4) for q in quadrant_ids)
+        or len(set(quadrant_ids)) != len(quadrant_ids)
+    ):
+        raise ValueError('quadrant_ids must be a nonempty list of distinct integers from 1 to 4.')
 
     model = task['model']
     if not isinstance(model, str) or model not in models:
@@ -89,18 +83,22 @@ def save_responses(result, savename):
     print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
-def run_generation(taskname, method, domain, stakeholder_set, savename, model, reasoning_effort, temperature=None, factors=None, scenario_context=None):
-    # factors are scenario, stakeholder set and key drivers (if applicable)
-    if factors is None:
-        factors = load_factors(domain, stakeholder_set, method)
-    
+def run_generation(taskname, task, factors, savename):
+    method = task['method']
+    model = task['model']
+    reasoning_effort = task['reasoning_effort']
+    temperature = task.get('temperature')
     print(f"Running {method} with {len(factors['stakeholders'])} stakeholder agents")
 
     metadata = {
         'task': taskname,
         'method': method,
         'domain': factors['domain'],
-        'stakeholder_set': stakeholder_set,
+        'quadrant_id': factors['quadrant_id'],
+        'scenario_name': factors['scenario_name'],
+        'scenario': factors['scenario'],
+        'endpoint_values': factors['endpoint_values'],
+        'stakeholder_set': task['stakeholder_set'],
         'structure': 'Ensemble',
         'model': {
             'name': model,
@@ -108,14 +106,11 @@ def run_generation(taskname, method, domain, stakeholder_set, savename, model, r
             'temperature': temperature,
         },
     }
-    if scenario_context is not None:
-        metadata.update(scenario_context)
 
     usage_monitor = UsageMonitor('generation', taskname, savename, model, factors['stakeholders'])
     usage_monitor.context['method'] = method
     usage_monitor.context['domain'] = factors['domain']
-    if scenario_context is not None:
-        usage_monitor.context.update(scenario_context)
+    usage_monitor.context['quadrant_id'] = factors['quadrant_id']
 
     def save_progress(generated):
         result = {
@@ -123,7 +118,6 @@ def run_generation(taskname, method, domain, stakeholder_set, savename, model, r
             'agents': {
                 stakeholder_id: {
                     **response,
-                    **({'scenario': factors['scenarios'][stakeholder_id]} if 'scenarios' in factors else {}),
                     'usage': usage_monitor.summary(stakeholder_id),
                 }
                 for stakeholder_id, response in generated['agents'].items()
@@ -144,11 +138,6 @@ def run_generation(taskname, method, domain, stakeholder_set, savename, model, r
                 factors, model, reasoning_effort, temperature, usage_monitor,
                 on_round_completed=save_progress,
                 on_round_failed=save_progress,
-            )
-        elif method == '2x2matrix':
-            generated = run_2x2matrix(
-                factors, model, reasoning_effort, temperature, usage_monitor,
-                on_failed=save_progress,
             )
         else:
             raise NotImplementedError(f'Generation method {method!r} is not implemented.')

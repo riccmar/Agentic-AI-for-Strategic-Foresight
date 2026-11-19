@@ -15,6 +15,7 @@ def run_listing(factors, model, reasoning_effort, temperature, usage_monitor, on
     if not isinstance(guiding_question, str) or not guiding_question.strip():
         raise ValueError(f'Domain {factors["domain"]!r} needs a nonempty guiding_question.')
     agent_task = prompts['agent_task'].format(guiding_question=guiding_question)
+    prompt = ' '.join([agent_task, prompts['agent_format'], prompts['agent_input'], factors['scenario']])
 
     model_kwargs = {'reasoning_effort': reasoning_effort}
     if temperature is not None:
@@ -22,10 +23,6 @@ def run_listing(factors, model, reasoning_effort, temperature, usage_monitor, on
 
     agents = {}
     for stakeholder_id, stakeholder in stakeholders.items():
-        prompt = ' '.join([
-            agent_task, prompts['agent_format'],
-            prompts['agent_input'], factors['scenarios'][stakeholder_id],
-        ])
         callback = AgentUsageCallback(usage_monitor, stakeholder_id)
         agent_kwargs = {
             **model_kwargs,
