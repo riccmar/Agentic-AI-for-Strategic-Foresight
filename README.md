@@ -1,169 +1,176 @@
 # Agentic-AI-for-Strategic-Foresight
 
-Master's thesis project on agentic AI for strategic foresight, using Plurals to
-represent stakeholders as independent agents.
+Master's thesis project on agentic AI for Strategic Foresight. 
+Independent Plurals agents explore the possible systemic consequences of a fixed 
+scenario from different stakeholder perspectives. All agents receive the same 
+narrative for a given quadrant, so both foresight methods can be applied to the 
+same hypothetical future.
 
-The pipeline has two stages:
+## Pipeline overview
 
-1. **Scenario generation:** each stakeholder uses a 2×2 matrix to create four
-   alternative futures over a 20-year horizon.
-2. **Consequence generation:** each stakeholder uses a three-round Futures Wheel
-   or directly lists consequences for an original or previously generated scenario.
+```mermaid
+---
+config:
+    markdownAutoWrap: false
+---
+flowchart LR
+    Domains("`**Domains**
+    • AI and work
+    • Data centers and local communities`")
+    Stakeholders("`**Stakeholders**
+    • 9 relevant to the domain`")
+    Agents("`**🤖 Plurals Agents**
+    • 1 per stakeholder
+    • Independent`")
+    Drivers("`**Key Drivers**
+    • 2 per domain`")
+    Matrix("`**2×2 Matrix**
+    • 4 scenarios per domain`")
+    Run("`**Consequence generation**
+    • Agents + one shared scenario`")
+    Listing("`**Listing**
+    • 1 round`")
+    Wheel("`**Futures Wheel**
+    • 3 rounds`")
+    RAG("`**RAG (To be implemented)**
+    • Domain data`")
 
-The stages run separately. Consequence generation on an original scenario can run
-without the first stage. Agents do not exchange outputs or use a moderator.
-Generated futures and consequences are hypothetical possibilities, not predictions.
+    Domains --> Stakeholders --> Agents --> Run
+    Domains --> Drivers --> Matrix -->|Selected quadrant| Run
+    Run --> Listing
+    Run --> Wheel
+    RAG -.-> Run
 
+    classDef default stroke:#737373,stroke-width:1.5px
+    style RAG stroke-dasharray:5 5
+```
 
-## Domains and stakeholders
+## Domains, scenarios, and stakeholders
 
-`data/domains.json` defines the two domains, their framing fields, original scenarios,
-and fixed matrix drivers. `data/stakeholder_sets.json` defines stakeholder personas.
+Each domain in [domains.json](data/domains.json) has a guiding question, a 20-year
+time horizon, and two key drivers. The low and high endpoints of the drivers define
+four quadrants, using 2x2 matrix. Each quadrant has one scenario, defined in advance
+and reused across stakeholders, methods, and repetitions.
 
-| Domain key                          | Full stakeholder set   | Agents |
-| ----------------------------------- | ---------------------- | ------ |
-| `Artificial intelligence on work`   | `ai_impacts_v1`        | 9      |
-| `Data centers on local communities` | `local_communities_v1` | 9      |
+| Quadrant ID | First driver | Second driver |
+| ----------- | ------------ | ------------- |
+| 1           | low          | low           |
+| 2           | low          | high          |
+| 3           | high         | low           |
+| 4           | high         | high          |
 
-Both domains have an original scenario and two fixed matrix drivers. Candidate drivers 
-and their scores are listed in `data/candidate_drivers.json`. Matrix generation reads 
-the selected drivers from `data/domains.json`.
+The `keydrivers` field describes the drivers and their endpoints. Each entry in
+`scenarios` records its `quadrant-id`, `endpoint-values`, `name`, and `scenario`
+narrative. The prompts use the domain's `guiding_question` and the selected narrative.
 
-Each domain includes `guiding_question`, `time_horizon`, `intended_user`, and
-`geographic_scope`. The matrix prompt uses the guiding question and time horizon
-from the selected domain. Both domains currently use `20 years` and leave the
-intended user and geographic scope unset.
+[stakeholder_sets.json](data/stakeholder_sets.json) defines the agent personas.
+Each full set contains nine roles. Each test set contains one.
 
+| Domain key                          | Full stakeholder set   | Test set                  |
+| ----------------------------------- | ---------------------- | ------------------------- |
+| `Artificial intelligence on work`   | `ai_impacts_v1`        | `ai_impacts_small`        |
+| `Data centers on local communities` | `local_communities_v1` | `local_communities_small` |
+
+## Consequence methods
+
+- **Listing** (`listing`) takes one round. Each stakeholder directly lists possible
+  systemic consequences of the scenario and one significant impact per consequence.
+- **Futures Wheel** (`futures_wheel`) takes three rounds. Each stakeholder identifies
+  first-order implications, follows those to second-order implications, then derives
+  systemic consequences and their significant impacts. Each round uses fresh agents
+  with the same personas. Later rounds receive the shared scenario and only that
+  stakeholder's own prior causal paths. The result is a nested tree.
+
+Both methods use the same definition of a systemic consequence and ask agents to
+express consequences and impacts in the present tense. The outputs describe
+hypothetical possibilities.
+
+## How to use
+
+With the [environment active](#environment-setup) and [API keys configured](#api-keys),
+edit `TASKS` in [run_consequence_generation.py](src/scripts/run_consequence_generation.py).
+For example, this task runs Listing twice for quadrant 1 and twice for quadrant 3.
+
+```python
+TASKS = {
+    'ai_listing': {
+        'method': 'listing',
+        'domain': 'Artificial intelligence on work',
+        'stakeholder_set': 'ai_impacts_v1',
+        'quadrant_ids': [1, 3],
+        'model': 'gpt-6-luna',
+        'reasoning_effort': 'none',
+        'temperature': 1.0,
+        'n_runs': 2,
+    },
+}
+```
+
+- `quadrant_ids` is a nonempty list of distinct integers from 1 to 4. The runner
+  processes them in the given order. Use `[1]` for a single quadrant.
+- `n_runs` is a positive integer giving the number of repetitions **per quadrant**.
+- The runner validates `model` and `reasoning_effort` against [models.json](data/models.json).
+  All fields shown above are required except `temperature`. Omit it or set it to
+  `None` to use the model default. The currently configured models that support
+  an explicit temperature accept values from 0 to 2 with `reasoning_effort='none'`.
+
+From the repository's `src/` directory, run the configured tasks with
+
+```sh
+python -m scripts.run_consequence_generation
+```
+
+## Results and diagnostics
+
+Each completed quadrant and repetition produces one JSON file containing all
+stakeholders' responses. The example above produces four files on a successful run.
+The output path follows this pattern.
+
+```text
+data/runs/generation/<method>/<task_name>_quadrant<id>_run<number>_<timestamp>.json
+```
+
+Each file records the domain, quadrant ID, scenario name, narrative, and endpoint
+values once for the run, alongside the stakeholder set, model settings, individual
+agent results, and usage totals.
+
+Both methods save response-validation diagnostics in their `failures/` directory.
+The Futures Wheel saves the latest validated round in `incomplete/` after rounds
+one and two, and removes that checkpoint once the completed wheel is saved.
 
 ## Repository structure
 
 ```text
 Agentic-AI-for-Strategic-Foresight/
 ├── data/
-│   ├── domains.json             # Domain framing, original scenarios, and fixed matrix drivers
+│   ├── domains.json             # Domain framing, key drivers, and four scenarios per domain
 │   ├── stakeholder_sets.json    # Stakeholder personas and test subsets
-│   ├── candidate_drivers.json   # Other candidate drivers preserved for future use
-│   ├── models.json              # Model names and allowed generation parameters
+│   ├── models.json              # Models and allowed parameters
 │   └── runs/
 │       ├── generation/
-│       │   ├── 2x2matrix/       # Scenario results; validation diagnostics in failures/
-│       │   ├── listing/         # Direct consequence lists; diagnostics in failures/
-│       │   ├── futures_wheel/   # Completed wheels, incomplete/ checkpoints, failures/
-│       │   └── old/             # Archived earlier outputs
-│       └── usage.jsonl          # Request usage and estimated costs, created during runs
+│       │   ├── listing/         # Completed lists and validation diagnostics
+│       │   └── futures_wheel/   # Completed wheels, checkpoints, and validation diagnostics
+│       └── usage.jsonl          # Request usage and estimated costs
 ├── src/
-│   ├── matrix2x2/
-│   │   ├── method.py            # Quadrant construction, scenario generation, and parsing
-│   │   └── prompt.json          # Matrix task, scenario template, and output format
 │   ├── listing/
 │   │   ├── method.py            # Direct consequence generation and JSONL validation
 │   │   └── prompts.json         # Listing task, output format, and scenario input
 │   ├── futures_wheel/
-│   │   ├── method.py            # Three-round consequence generation and validation
-│   │   └── prompts.json         # Task, format, and input prompts for each round
+│   │   ├── method.py            # Three-round generation and response validation
+│   │   └── prompts.json         # Task, format, and input for each round
 │   └── scripts/
-│       ├── 01_run_scenario_generation.py    # Stage 1 tasks and runner
-│       ├── 02_run_consequence_generation.py # Stage 2 tasks and scenario selection
-│       ├── generation_methods.py           # Validation, dispatch, and result saving
-│       ├── utils.py                        # Factor, driver, prompt, and scenario loaders
-│       ├── usage_monitor.py                # Token usage and estimated cost monitoring
-│       └── api_keys.py                     # Local API key loader
+│       ├── run_consequence_generation.py  # Task configuration and runner
+│       ├── generation_methods.py          # Task validation, dispatch, and result saving
+│       ├── utils.py                       # Domain loading, scenario selection, and prompts
+│       ├── usage_monitor.py               # Token usage and estimated costs
+│       └── api_keys.py                    # Local API key loader
+├── old/                         # Local Git-ignored archive of earlier code and data
 ├── .gitignore
 ├── keys.json                    # Local API keys, ignored by Git
 ├── environment.yml              # Conda environment definition
 ├── requirements.txt             # External Python dependencies
 └── README.md
 ```
-
-
-## How to use
-
-With the environment active and `keys.json` configured, edit `TASKS` in the relevant
-runner. Required fields for every task are: `domain`, `stakeholder_set`, `model`,
-`reasoning_effort`, `temperature`, and `n_runs`.
-
-Model parameters are validated before generation. Omit `temperature` or set it to
-`None` when unsupported; currently, temperature-enabled models require
-`reasoning_effort='none'` to use it.
-
-### Stage 1: scenario generation
-
-Edit `src/scripts/01_run_scenario_generation.py`. Its fixed `METHOD` is `2x2matrix`.
-
-The selected domain must define exactly two `keydrivers` in X, Y order. Each driver
-needs `low` and `high` endpoints containing a label and description. All agents use
-the same drivers and endpoint combinations:
-
-| Quadrant ID | X endpoint | Y endpoint |
-| ----------- | ---------- | ---------- |
-| 1           | low        | low        |
-| 2           | low        | high       |
-| 3           | high       | low        |
-| 4           | high       | high       |
-
-Each agent returns four JSONL objects with the fields `quadrant-id`, `name`, and
-`scenario`. A full nine-agent run produces 36 stakeholder-specific scenarios.
-
-**Scenario template.** Give each quadrant a short name and write its narrative as one
-string with three present-tense paragraphs. Open with one sentence locating the future
-at the time horizon and naming a defining feature. Describe how the two fixed driver
-values together shape what people or organizations do. Close with plausible benefits
-and harms, who experiences them, and why.
-
-From the repository's `src/` directory, run:
-
-```sh
-python -m scripts.01_run_scenario_generation
-```
-
-### Stage 2: consequence generation
-
-Edit `src/scripts/02_run_consequence_generation.py`. In addition to the common
-fields, each task sets `method` to `listing` or `futures_wheel` and chooses a
-`scenario_mode`:
-
-- **`original`:** every agent receives the same original `scenario` from the domain
-  definition. No matrix result is needed.
-- **`generated`:** set `scenario_run` to a completed matrix result filename relative
-  to `data/runs/generation/2x2matrix/`, and `quadrant_ids` to a nonempty list of
-  distinct integers from 1 to 4.
-
-Generated mode requires a matching `domain`, stakeholder set, and exact stakeholder
-IDs. Each selected quadrant uses **each stakeholder's own narrative** from the
-matrix run. Selecting all four produces four consequence sets per repetition.
-Agents are recreated with the same personas, while the saved scenarios provide
-continuity between stages.
-
-The consequence methods are:
-
-- **`listing`:** one round directly generates systemic consequences and significant
-  impacts.
-- **`futures_wheel`:** three rounds generate first-order implications, second-order
-  implications, then systemic consequences and significant impacts. Each round
-  uses fresh agents with the same personas. Later rounds receive the input scenario
-  and only that stakeholder's own prior causal paths. Results form a nested tree,
-  with child IDs restarting from 1 under each parent.
-
-Both methods use the same systemic-consequence definition and present-certainty
-wording for the consequence and impact fields, without a negative-only restriction.
-The outputs remain hypothetical and are not classified as risks or benefits.
-
-From the repository's `src/` directory, run:
-
-```sh
-python -m scripts.02_run_consequence_generation
-```
-
-## Results and diagnostics
-
-Results are saved in `data/runs/generation/<method>/`:
-
-| Run | Filename |
-| --- | --- |
-| Scenario generation | `<task_name>_run<number>_<timestamp>.json` |
-| Original-scenario consequences | `<task_name>_original_run<number>_<timestamp>.json` |
-| Generated-scenario consequences | `<task_name>_quadrant<id>_run<number>_<timestamp>.json` |
-
 
 ## Environment setup
 
@@ -188,7 +195,6 @@ Check installed dependency consistency with:
 python -m pip check
 ```
 
-
 ## API keys
 
 Store provider keys in `keys.json` at the repository root, using their environment
@@ -200,7 +206,7 @@ variable names. For example:
 }
 ```
 
-Each runner calls `load_keys()` from `src/scripts/api_keys.py` once at startup.
+The runner calls `load_keys()` from `src/scripts/api_keys.py` once at startup.
 It sets every nonempty entry as an environment variable for LiteLLM, overriding
 existing values with the same name. Empty entries are skipped. Additional provider
 keys can be added when configuring a corresponding model in `data/models.json`.
