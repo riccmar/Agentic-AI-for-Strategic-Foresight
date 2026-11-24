@@ -10,26 +10,26 @@
                 "endpoints": {
                     "low": {
                         "label": "Partial automation potential",
-                        "description": "AI can reliably automate a limited range of well-defined workplace tasks. Its ability to handle tasks that require adapting to unfamiliar situations or making decisions in complex situations remains limited."
+                        "description": "AI can reliably automate a limited range of workplace tasks."
                     },
                     "high": {
                         "label": "Full automation potential",
-                        "description": "AI can reliably automate the full range of workplace tasks, including those that require adapting to unfamiliar situations and making decisions in complex situations."
+                        "description": "AI can reliably automate the full range of workplace tasks."
                     }
                 }
             },
             {
-                "name": "AI integration in workflows",
+                "name": "Workers’ desire for AI to automate workplace tasks",
                 "impact": 5,
                 "likelihood": 2,
                 "endpoints": {
                     "low": {
-                        "label": "Partial integration",
-                        "description": "Organizations incorporate available AI into only some tasks or isolated parts of their workflows. Limitations in their systems, data, internal skills, and processes prevent its wider integration."
+                        "label": "Workers desire limited automation",
+                        "description": "Workers want AI to automate only a limited range of workplace tasks."
                     },
                     "high": {
-                        "label": "Full integration",
-                        "description": "Organizations routinely incorporate available AI throughout their workflows wherever its capabilities apply. Their systems, data, internal skills, and processes support its consistent use and coordination across activities."
+                        "label": "Workers desire widespread automation",
+                        "description": "Workers want AI to automate most of their workplace tasks."
                     }
                 }
             }
@@ -37,27 +37,27 @@
         "scenarios": [
             {
                 "quadrant-id": 1,
-                "endpoint-values": {"AI automation potential for workplace tasks": "low", "AI integration in workflows": "low"},
-                "name": "",
-                "scenario": ""
+                "endpoint-values": {"AI automation potential for workplace tasks": "low", "Workers’ desire for AI to automate workplace tasks": "low"},
+                "name": "Narrow AI Support",
+                "scenario": "Twenty years from now, AI has a small role in the working day. Because it reliably handles only a narrow range of tasks and workers want limited automation, organizations use AI to automate a few duties and rely on people to run most of the work."
             },
             {
                 "quadrant-id": 2,
-                "endpoint-values": {"AI automation potential for workplace tasks": "low", "AI integration in workflows": "high"},
-                "name": "",
-                "scenario": ""
+                "endpoint-values": {"AI automation potential for workplace tasks": "low", "Workers’ desire for AI to automate workplace tasks": "high"},
+                "name": "The Automation Gap",
+                "scenario": "Twenty years from now, workers want AI to automate most of their tasks, but it can reliably handle only a narrow range. As a result, workers delegate every task it can take on, yet organizations still depend on people to carry out most of the work."
             },
             {
                 "quadrant-id": 3,
-                "endpoint-values": {"AI automation potential for workplace tasks": "high", "AI integration in workflows": "low"},
-                "name": "",
-                "scenario": ""
+                "endpoint-values": {"AI automation potential for workplace tasks": "high", "Workers’ desire for AI to automate workplace tasks": "low"},
+                "name": "Human Work by Choice",
+                "scenario": "Twenty years from now, organizations restrict fully capable AI to minor tasks in line with workers' preferences. Although AI can reliably handle the full range of workplace tasks, people still carry out most of their daily duties themselves."
             },
             {
                 "quadrant-id": 4,
-                "endpoint-values": {"AI automation potential for workplace tasks": "high", "AI integration in workflows": "high"},
-                "name": "",
-                "scenario": ""
+                "endpoint-values": {"AI automation potential for workplace tasks": "high", "Workers’ desire for AI to automate workplace tasks": "high"},
+                "name": "Widespread AI Automation",
+                "scenario": "Twenty years from now, delegating tasks to AI is the standard way of working. Because AI can reliably handle any workplace task and workers want widespread automation, organizations automate most duties while workers keep only the few they prefer to do themselves."
             }
         ]
     },
