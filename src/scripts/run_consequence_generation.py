@@ -7,14 +7,14 @@ from scripts.utils import load_domain_data, prepare_scenario_data
 
 # METHODS: 'listing', 'futures_wheel'
 # DOMAINS: 'Artificial intelligence on work', 'Data centers on local communities'
-# STAKEHOLDER_SETS: 'ai_impacts_v1', 'local_communities_v1'
+# STAKEHOLDER_SETS: 'ai_impacts', 'local_communities'
 # QUADRANT_IDS: 1, 2, 3, 4
 
 TASKS = {
     'task1': {
         'method': 'listing',
         'domain': 'Artificial intelligence on work',
-        'stakeholder_set': 'ai_impacts_v1',
+        'stakeholder_set': 'ai_impacts',
         'quadrant_ids': [1],
         'model': 'gpt-6-luna',
         'reasoning_effort': 'none',
@@ -25,7 +25,7 @@ TASKS = {
     'task2': {
         'method': 'futures_wheel',
         'domain': 'Data centers on local communities',
-        'stakeholder_set': 'local_communities_v1',
+        'stakeholder_set': 'local_communities',
         'quadrant_ids': [1],
         'model': 'gpt-6-luna',
         'reasoning_effort': 'none',

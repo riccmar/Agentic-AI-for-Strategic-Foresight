@@ -18,7 +18,7 @@ flowchart LR
     • AI and work
     • Data centers and local communities`")
     Stakeholders("`**Stakeholders**
-    • 9 relevant to the domain`")
+    • Roles relevant to the domain`")
     Agents("`**🤖 Plurals Agents**
     • 1 per stakeholder
     • Independent`")
@@ -64,12 +64,14 @@ The `keydrivers` field describes the drivers and their endpoints. Each entry in
 narrative. The prompts use the domain's `guiding_question` and the selected narrative.
 
 [stakeholder_sets.json](data/stakeholder_sets.json) defines the agent personas.
-Each full set contains nine roles. Each test set contains one.
+Each full set contains stakeholder roles relevant to its domain. Each test set contains one role.
+Each role’s `impact_score` is a fixed qualitative estimate from 1 to 5 of how many
+people in that role are affected within the domain.
 
 | Domain key                          | Full stakeholder set   | Test set                  |
 | ----------------------------------- | ---------------------- | ------------------------- |
-| `Artificial intelligence on work`   | `ai_impacts_v1`        | `ai_impacts_small`        |
-| `Data centers on local communities` | `local_communities_v1` | `local_communities_small` |
+| `Artificial intelligence on work`   | `ai_impacts`           | `ai_impacts_small`        |
+| `Data centers on local communities` | `local_communities`    | `local_communities_small` |
 
 ## Consequence methods
 
@@ -96,7 +98,7 @@ TASKS = {
     'ai_listing': {
         'method': 'listing',
         'domain': 'Artificial intelligence on work',
-        'stakeholder_set': 'ai_impacts_v1',
+        'stakeholder_set': 'ai_impacts',
         'quadrant_ids': [1, 3],
         'model': 'gpt-6-luna',
         'reasoning_effort': 'none',
