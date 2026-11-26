@@ -168,8 +168,8 @@ class UsageMonitor:
         if not usage['cost_estimate_complete']:
             cost_text += ' (incomplete estimate)'
         label = (
-            f'Cumulative usage after round {round_number}'
-            if round_number is not None else 'Total usage'
+            f'    Cumulative usage after round {round_number}'
+            if round_number is not None else '    Total usage'
         )
         print(
             f"{label} for {self.context['run']}: "

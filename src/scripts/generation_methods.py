@@ -80,7 +80,7 @@ def save_responses(result, savename):
     if result['method'] == 'futures_wheel' and result.get('status') == 'complete':
         (runs_dir / 'incomplete' / output_path.name).unlink(missing_ok=True)
 
-    print(f'Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
+    print(f'    Saved /{output_path.relative_to(PROJECT_DIR).as_posix()}')
 
 
 def run_generation(taskname, task, factors, savename):
@@ -88,7 +88,7 @@ def run_generation(taskname, task, factors, savename):
     model = task['model']
     reasoning_effort = task['reasoning_effort']
     temperature = task.get('temperature')
-    print(f"Running {method} with {len(factors['stakeholders'])} stakeholder agents")
+    print(f"  Running '{method}' with {len(factors['stakeholders'])} stakeholder agents")
 
     metadata = {
         'task': taskname,

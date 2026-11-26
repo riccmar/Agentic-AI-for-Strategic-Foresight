@@ -21,7 +21,7 @@ def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monit
     responses = {}
 
     for round_number in range(1, 4):
-        print(f'Running round {round_number} of {3}')
+        print(f'  ROUND {round_number} of {3}')
         stakeholder_prompts = prepare_stakeholder_prompts(factors, prompts, round_number, responses)
 
         agents = run_round(
@@ -120,16 +120,18 @@ def prepare_stakeholder_prompts(factors, prompts, round_number, previous_respons
     guiding_question = factors.get('guiding_question')
     if not isinstance(guiding_question, str) or not guiding_question.strip():
         raise ValueError(f'Domain {factors["domain"]!r} needs a nonempty guiding_question.')
+    
     project_context = prompts['project_context'].format(guiding_question=guiding_question)
+    scenario = '\n'.join([prompts['scenario_heading'], factors['scenario_name'], factors['scenario']])
+    instructions = ' '.join([project_context, prompts[f'agent_task{round_number}'], prompts[f'agent_format{round_number}']])
+    
     stakeholder_prompts = {}
     for stakeholder_id in factors['stakeholders']:
-        if round_number == 1:
-            round_input = factors['scenario']
-        else:
+        prompt = f'{instructions}\n\n{scenario}'
+        if round_number > 1:
             paths = []
             for first in previous_responses[stakeholder_id]['consequences'].values():
                 first_path = {
-                    'scenario': factors['scenario'],
                     'first-order-id': first['id'],
                     'first-order-implication': first['text'],
                 }
@@ -144,13 +146,9 @@ def prepare_stakeholder_prompts(factors, prompts, round_number, previous_respons
                             'second-order-implication': second['text'],
                         })
 
-            round_input = json.dumps(paths, ensure_ascii=False)
+            prompt += f"\n\n{prompts[f'agent_input{round_number}']}\n{json.dumps(paths, ensure_ascii=False)}"
 
-        stakeholder_prompts[stakeholder_id] = ' '.join([
-            project_context,
-            prompts[f'agent_task{round_number}'], prompts[f'agent_format{round_number}'],
-            prompts[f'agent_input{round_number}'], round_input,
-        ]).strip()
+        stakeholder_prompts[stakeholder_id] = prompt
 
     return stakeholder_prompts
 

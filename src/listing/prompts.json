@@ -4,6 +4,7 @@
     "From your stakeholder perspective, list the systemic consequences that could arise from the scenario described below.",
     "Use the following causal relationship to identify the consequence and its impact. This relationship is not the output format:",
     "'If [scenario], then [systemic-consequence], leading to [significant-impact].'",
+    "Describe what follows from the conditions in the scenario. Avoid simply restating those conditions.",
     "Express the [systemic-consequence] and [significant-impact] as present certainties, not as future possibilities.",
     "The [systemic-consequence] and [significant-impact] need to be easily understandable phrases.",
     "Focus on a single significant impact for every systemic consequence, avoid enumerations.",
