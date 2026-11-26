@@ -68,16 +68,16 @@
         "time_horizon": "20 years",
         "keydrivers": [
             {
-                "name": "Data center's impact on local resources",
+                "name": "Data center's pressure on local resources",
                 "impact": 5,
                 "likelihood": 2,
                 "endpoints": {
                     "low": {
-                        "label": "Limited local resource impact",
+                        "label": "Limited pressure on local resources",
                         "description": "The data center's demand, alongside that of other users, can readily be met by the local water supply and the electricity grid."
                     },
                     "high": {
-                        "label": "Substantial local resource impact",
+                        "label": "Substantial pressure on local resources",
                         "description": "The data center's demand, alongside that of other users, overwhelms the local water supply and the electricity grid."
                     }
                 }
@@ -101,25 +101,25 @@
         "scenarios": [
             {
                 "quadrant-id": 1,
-                "endpoint-values": {"Data center's impact on local resources": "low", "Data center's tax contribution to local finances": "low"},
+                "endpoint-values": {"Data center's pressure on local resources": "low", "Data center's tax contribution to local finances": "low"},
                 "name": "The Quiet Neighbor",
                 "scenario": "Twenty years from now, the data center operates as a low-impact neighbor on the edge of town, its hum audible from the road. Local infrastructure runs without interruption, and with minimal tax revenue staying local, civic life remains largely unchanged."
             },
             {
                 "quadrant-id": 2,
-                "endpoint-values": {"Data center's impact on local resources": "low", "Data center's tax contribution to local finances": "high"},
+                "endpoint-values": {"Data center's pressure on local resources": "low", "Data center's tax contribution to local finances": "high"},
                 "name": "The Community Payoff",
                 "scenario": "Twenty years from now, the data center hums steadily on the edge of town without straining the local water supply or power grid. This leaves the town free to put the large tax revenues from the center toward schools, parks, and other public services."
             },
             {
                 "quadrant-id": 3,
-                "endpoint-values": {"Data center's impact on local resources": "high", "Data center's tax contribution to local finances": "low"},
+                "endpoint-values": {"Data center's pressure on local resources": "high", "Data center's tax contribution to local finances": "low"},
                 "name": "The Unpaid Burden",
                 "scenario": "Twenty years from now, households face frequent water and power cuts as the data center’s heavy demand overwhelms local infrastructure. With minimal tax revenue from the center staying local, the town struggles to fund upgrades that would reduce these disruptions."
             },
             {
                 "quadrant-id": 4,
-                "endpoint-values": {"Data center's impact on local resources": "high", "Data center's tax contribution to local finances": "high"},
+                "endpoint-values": {"Data center's pressure on local resources": "high", "Data center's tax contribution to local finances": "high"},
                 "name": "The Costly Tradeoff",
                 "scenario": "Twenty years from now, households face occasional service interruptions as combined local and data center demand overwhelms infrastructure. Yet the center’s large tax revenue supports schools and public services while also funding water tanks, generators, and system upgrades."
             }
