@@ -3,6 +3,7 @@ from pathlib import Path
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
+TASKS_PATH = PROJECT_DIR / 'data/tasks.json'
 DOMAINS_PATH = PROJECT_DIR / 'data/domains.json'
 STAKEHOLDER_PATH = PROJECT_DIR / 'data/stakeholder_sets.json'
 
@@ -53,3 +54,14 @@ def load_prompts(path):
     with open(path, encoding='utf-8') as f:
         prompts = json.load(f)
     return {name: ' '.join(parts) for name, parts in prompts.items()}
+
+
+def load_tasks():
+    if not TASKS_PATH.exists():
+        raise FileNotFoundError(f'{TASKS_PATH} does not exist. Please create it with the appropriate task definitions.')
+    with TASKS_PATH.open(encoding='utf-8') as f:
+        tasks = json.load(f)
+    if not isinstance(tasks, dict):
+        raise ValueError('data/tasks.json must contain a JSON object keyed by task name.')
+    return tasks
+    

@@ -89,34 +89,22 @@ hypothetical possibilities.
 
 ## How to use
 
-With the [environment active](#environment-setup) and [API keys configured](#api-keys),
-edit `TASKS` in [run_consequence_generation.py](src/scripts/run_consequence_generation.py).
-For example, this task runs Listing twice for quadrant 1 and twice for quadrant 3.
+In [tasks.json](data/tasks.json), use one top-level JSON key per task. The runner
+reads the file once at startup, executes the tasks in file order, and uses each
+task's name in its output filenames.
 
-```python
-TASKS = {
-    'ai_listing': {
-        'method': 'listing',
-        'domain': 'Artificial intelligence on work',
-        'stakeholder_set': 'ai_impacts',
-        'quadrant_ids': [1, 3],
-        'model': 'gpt-6-luna',
-        'reasoning_effort': 'none',
-        'temperature': 1.0,
-        'n_runs': 2,
-    },
-}
-```
+Each task requires `method`, `domain`, `stakeholder_set`, `quadrant_ids`,
+`model`, `reasoning_effort`, and `n_runs`.
 
 - `quadrant_ids` is a nonempty list of distinct integers from 1 to 4. The runner
   processes them in the given order. Use `[1]` for a single quadrant.
 - `n_runs` is a positive integer giving the number of repetitions **per quadrant**.
 - The runner validates `model` and `reasoning_effort` against [models.json](data/models.json).
-  All fields shown above are required except `temperature`. Omit it or set it to
-  `None` to use the model default. The currently configured models that support
-  an explicit temperature accept values from 0 to 2 with `reasoning_effort='none'`.
+- `temperature` is optional. Omit it or set it to `null` to use the model default.
+  Models with temperature enabled accept values from 0 to 2 when `reasoning_effort` is `"none"`.
 
-From the repository's `src/` directory, run the configured tasks with
+With the [environment active](#environment-setup) and [API keys configured](#api-keys),
+run the configured tasks from the repository's `src/` directory with
 
 ```sh
 python -m scripts.run_consequence_generation
@@ -125,7 +113,8 @@ python -m scripts.run_consequence_generation
 ## Results and diagnostics
 
 Each completed quadrant and repetition produces one JSON file containing all
-stakeholders' responses. The example above produces four files on a successful run.
+stakeholders' responses. A task with `"quadrant_ids": [1, 3]` and `"n_runs": 2`
+produces four files on a successful run.
 The output path follows this pattern.
 
 ```text
@@ -148,6 +137,7 @@ Agentic-AI-for-Strategic-Foresight/
 │   ├── domains.json             # Domain framing, key drivers, and four scenarios per domain
 │   ├── stakeholder_sets.json    # Stakeholder personas and test subsets
 │   ├── models.json              # Models and allowed parameters
+│   ├── tasks.json               # Tasks to execute
 │   └── runs/
 │       ├── generation/
 │       │   ├── listing/         # Completed lists and validation diagnostics
@@ -161,9 +151,9 @@ Agentic-AI-for-Strategic-Foresight/
 │   │   ├── method.py            # Three-round generation and response validation
 │   │   └── prompts.json         # Task, format, and input for each round
 │   └── scripts/
-│       ├── run_consequence_generation.py  # Task configuration and runner
+│       ├── run_consequence_generation.py  # Runs tasks from the local configuration
 │       ├── generation_methods.py          # Task validation, dispatch, and result saving
-│       ├── utils.py                       # Domain loading, scenario selection, and prompts
+│       ├── utils.py                       # Task, domain, and prompt loading plus scenario selection
 │       ├── usage_monitor.py               # Token usage and estimated costs
 │       └── api_keys.py                    # Local API key loader
 ├── old/                         # Local Git-ignored archive of earlier code and data

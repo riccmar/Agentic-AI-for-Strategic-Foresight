@@ -1,0 +1,23 @@
+{
+    "task1": {
+        "method": "listing",
+        "domain": "Artificial intelligence on work",
+        "stakeholder_set": "ai_impacts",
+        "quadrant_ids": [1, 2, 3, 4],
+        "model": "gpt-6-luna",
+        "reasoning_effort": "none",
+        "temperature": 1.0,
+        "n_runs": 1
+    },
+    
+    "task2": {
+        "method": "futures_wheel",
+        "domain": "Data centers on local communities",
+        "stakeholder_set": "local_communities",
+        "quadrant_ids": [1],
+        "model": "gpt-6-luna",
+        "reasoning_effort": "none",
+        "temperature": 1.0,
+        "n_runs": 1
+    }
+}
