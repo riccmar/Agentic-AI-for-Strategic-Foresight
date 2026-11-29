@@ -15,7 +15,7 @@
             "impact_score": 5,
             "description": "You are a worker in an organization that uses AI. You know what your daily tasks require, which tasks you would like to delegate, and which you would prefer to do yourself. Decisions about how work is organized affect your workload, the skills you practice, and the say you have over how you do your job."
         },
-        "workplace_employee_representative": {
+        "workplace_representative": {
             "name": "Worker representative",
             "impact_score": 3,
             "description": "You represent employees in an organization that uses AI. You gather colleagues' experiences, including differences in which tasks they want to delegate. You bring their concerns and proposals to management in discussions about working conditions, training, and how employees participate in decisions about their work."
@@ -24,6 +24,16 @@
             "name": "Labor regulator",
             "impact_score": 1,
             "description": "You are a public official responsible for overseeing employers' compliance with labor protections. You examine workplace practices, including how employers use AI, and assess evidence from workers, their representatives, and employers. You decide how to respond within your authority, taking account of working conditions across organizations."
+        },
+        "Corporate_deployer_representative": {
+            "name": "Corporate deployer representative",
+            "impact_score": 3,
+            "description": "You represent a company that uses AI in its operations and is accountable for the quality of the final product it delivers. You explain the company’s reasons for using AI and the commitments it makes to employees and customers. When questions arise about work carried out with AI, you speak for the company about who is responsible and how it will respond."
+        },
+        "customer_representative": {
+            "name": "Customer representative",
+            "impact_score": 3,
+            "description": "You represent customers who receive products or services from an organization that uses AI. You gather feedback from customers and communicate their concerns to the organization. You help ensure that the organization meets its commitments to customers and use their feedback to explain to the company how its use of AI affects customers."
         }
     },
     
@@ -36,15 +46,15 @@
     },
     
     "local_communities": {
-        "local_resident": {
-            "name": "Local resident",
-            "impact_score": 5,
-            "description": "You live in the town that hosts the data center. Your household depends on local electricity and public services. You bring firsthand experience of housing costs, daily life in your neighborhood, and opportunities for residents to have a say in local decisions."
+        "local_residents'_representative": {
+            "name": "Local residents' representative",
+            "impact_score": 3,
+            "description": "You represent people who live in the community that hosts the data center. You listen to residents from different neighborhoods about how the facility affects their daily lives and access to local resources. You bring their concerns and proposals to local officials and the data center operator."
         },
         "local_small_business_owner": {
             "name": "Local small-business owner",
             "impact_score": 3,
-            "description": "You are an owner running a small business serving local customers in a community where data centers are considered or operate. You make decisions about staffing, purchasing, and investment. Your priorities include business continuity, viable costs, and dependable relationships with customers and employees. Your livelihood depends on local economic conditions, services, and development choices."
+            "description": "You are an owner running a small business serving local customers in a community where a data center operates. You make decisions about staffing, purchasing, and investment. Your priorities include business continuity, viable costs, and dependable relationships with customers and employees. Your livelihood depends on local economic conditions, services, and development choices."
         },
         "data_center_operations_manager": {
             "name": "Data-center operations manager",
@@ -56,10 +66,15 @@
             "impact_score": 1,
             "description": "You are a local government official in the town that hosts the data center. You help prepare the municipal budget and assess development proposals. You listen to residents and businesses and weigh public service needs across neighborhoods in light of the tax revenue the town receives."
         },
-        "electricity_network_planner": {
-            "name": "Electricity network planner",
+        "local_resources_planner": {
+            "name": "Local resources planner",
             "impact_score": 1,
-            "description": "You are an electricity-network planner assessing how data centers connect to and use the network serving a community. You evaluate connection requirements and infrastructure investment. Your priorities include dependable service, feasible delivery, and sound allocation of network resources. Your planning responsibilities extend to other network users and depend on wider system decisions."
+            "description": "You plan for land use, water supply, and electricity needs in the community that hosts the data center. You assess the facility’s needs alongside those of residents and local businesses. You work with utility providers and local officials to identify where existing infrastructure is sufficient and where investment may be needed to keep water and electricity services dependable."
+        },
+        "ai_enthusiastic_user": {
+            "name": "AI entusiastic user",
+            "impact_score": 3,
+            "description": "You are an enthusiastic AI user who regularly uses AI tools in daily life and actively seeks out new features to try. You rely on data centers to keep these tools available and responsive. You bring firsthand experience of what access to these services means for the people who use them."
         }
     },
 

@@ -24,11 +24,11 @@
                 "likelihood": 2,
                 "endpoints": {
                     "low": {
-                        "label": "Workers desire limited automation",
+                        "label": "Limited automation desired",
                         "description": "Workers want AI to automate only a limited range of workplace tasks."
                     },
                     "high": {
-                        "label": "Workers desire widespread automation",
+                        "label": "Widespread automation desired",
                         "description": "Workers want AI to automate most of their workplace tasks."
                     }
                 }
