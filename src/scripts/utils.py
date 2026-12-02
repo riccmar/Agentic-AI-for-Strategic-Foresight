@@ -64,4 +64,13 @@ def load_tasks():
     if not isinstance(tasks, dict):
         raise ValueError('data/tasks.json must contain a JSON object keyed by task name.')
     return tasks
-    
+
+
+def decode_response_object(pairs):
+    entry = {}
+    for field, value in pairs:
+        if field in entry:
+            raise ValueError(f'Repeated field {field!r}.')
+        entry[field] = value
+
+    return entry

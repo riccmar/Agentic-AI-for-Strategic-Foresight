@@ -32,6 +32,9 @@ flowchart LR
     • 1 round`")
     Wheel("`**Futures Wheel**
     • 3 rounds`")
+    Moderator("`**Plurals Moderator**
+    • One recap per stakeholder
+    • One overall recap per run`")
     RAG("`**RAG (To be implemented)**
     • Domain data`")
 
@@ -39,6 +42,8 @@ flowchart LR
     Domains --> Drivers --> Matrix -->|Selected quadrant| Run
     Run --> Listing
     Run --> Wheel
+    Listing -->|Validated lists| Moderator
+    Wheel -->|Validated wheels| Moderator
     RAG -.-> Run
 
     classDef default stroke:#737373,stroke-width:1.5px
@@ -87,6 +92,11 @@ Both methods use the same definition of a systemic consequence and ask agents to
 express consequences and impacts in the present tense. The outputs describe
 hypothetical possibilities.
 
+### Moderator
+
+Once per run, the moderator reads the validated stakeholder lists for Listing or the
+complete causal paths from round 3 for Futures Wheel. It writes one short recap per
+stakeholder and one overall recap.
 ## How to use
 
 In [tasks.json](data/tasks.json), use one top-level JSON key per task. The runner
@@ -123,11 +133,11 @@ data/runs/generation/<method>/<task_name>_quadrant<id>_run<number>_<timestamp>.j
 
 Each file records the domain, quadrant ID, scenario name, narrative, and endpoint
 values once for the run, alongside the stakeholder set, model settings, individual
-agent results, and usage totals.
+agent results, and usage totals. The `moderator` object contains
+`stakeholder_recaps`, `general_recap`, and `usage`.
 
-Both methods save response-validation diagnostics in their `failures/` directory.
-The Futures Wheel saves the latest validated round in `incomplete/` after rounds
-one and two, and removes that checkpoint once the completed wheel is saved.
+Both methods save diagnostics in `failures/`. Futures Wheel keeps the latest
+validated round in `incomplete/` until it saves the completed wheel and recap.
 
 ## Repository structure
 
@@ -150,6 +160,9 @@ Agentic-AI-for-Strategic-Foresight/
 │   ├── futures_wheel/
 │   │   ├── method.py            # Three-round generation and response validation
 │   │   └── prompts.json         # Task, format, and input for each round
+│   ├── moderator/
+│   │   ├── moderator.py         # Runs the moderator and validates its recaps
+│   │   └── prompts.json         # Shared and method-specific moderator instructions
 │   └── scripts/
 │       ├── run_consequence_generation.py  # Runs tasks from the local configuration
 │       ├── generation_methods.py          # Task validation, dispatch, and result saving

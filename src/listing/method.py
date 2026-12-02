@@ -2,11 +2,11 @@ import json
 from pathlib import Path
 
 from plurals.agent import Agent
-from plurals.deliberation import Ensemble, Moderator
-from plurals.helpers import format_previous_responses
+from plurals.deliberation import Ensemble
 
+from moderator import load_moderator_prompts, run_moderator
 from scripts.usage_monitor import AgentUsageCallback
-from scripts.utils import PROJECT_DIR, load_prompts
+from scripts.utils import decode_response_object, load_prompts
 
 
 def run_listing(factors, model, reasoning_effort, temperature, usage_monitor, on_failed=None):
@@ -15,7 +15,7 @@ def run_listing(factors, model, reasoning_effort, temperature, usage_monitor, on
         raise ValueError(f'Domain {factors["domain"]!r} needs a nonempty guiding_question.')
     
     prompts = load_prompts(Path(__file__).with_name('prompts.json'))
-    moderator_prompts = load_prompts(PROJECT_DIR / 'data/listing_moderator.json')
+    moderator_prompts = load_moderator_prompts('listing')
     agent_task = prompts['agent_task'].format(guiding_question=guiding_question)
     scenario = '\n'.join([prompts['agent_input'], factors['scenario_name'], factors['scenario']])
     prompt = f"{agent_task} {prompts['agent_format']}\n\n{scenario}"
@@ -43,72 +43,14 @@ def run_listing(factors, model, reasoning_effort, temperature, usage_monitor, on
 
     structure = Ensemble(agents=list(agents.values()), shuffle=False)
     usage_monitor.expect_round()
-    print(f'    Generating systemic consequences with {len(stakeholders)} stakeholder agents...')
+    print(f'    Generating with {len(stakeholders)} stakeholder agents...')
     structure.process()
     responses = process_responses(agents, usage_monitor, on_failed)
 
-    raw_recap = None
-    try:
-        role_names = [stakeholders[stakeholder_id]['name'] for stakeholder_id in agents]
-        labeled_responses = format_previous_responses(structure.responses, agent_names=role_names)
-        
-        moderator_callback = AgentUsageCallback(usage_monitor, 'moderator')
-        moderator = Moderator(
-            persona=moderator_prompts['persona'],
-            task=moderator_prompts['task'].format(guiding_question=guiding_question, scenario=scenario),
-            combination_instructions=moderator_prompts['combination_instructions'],
-            model=model,
-            kwargs={
-                **model_kwargs,
-                'success_callback': [moderator_callback],
-                'failure_callback': [moderator_callback],
-            },
-        )
-
-        usage_monitor.expect_request('moderator')
-        print('    Moderator is summarizing the stakeholder responses...')
-        raw_recap = moderator.process(previous_responses=labeled_responses)
-        recap = parse_moderator_recap(raw_recap, stakeholders)
-    except Exception as error:
-        if on_failed is not None:
-            usage_monitor.wait_for_callbacks()
-            on_failed({
-                'status': 'failed',
-                'agents': responses,
-                'moderator': {'error': str(error), 'raw_response': raw_recap},
-            })
-        raise RuntimeError(f'Listing moderator failed: {error}') from error
-
-    return {
-        'status': 'complete',
-        'agents': responses,
-        'moderator': recap,
-    }
-
-
-def parse_moderator_recap(response, stakeholders):
-    if not isinstance(response, str) or not response.strip():
-        raise ValueError('Expected a nonempty moderator response.')
-    
-    recap = json.loads(response, object_pairs_hook=decode_response_object)
-    if not isinstance(recap, dict) or recap.keys() != {'stakeholder_recaps', 'general_recap'}:
-        raise ValueError('Expected stakeholder_recaps and general_recap in the moderator response.')
-    general_recap = recap['general_recap']
-    if not isinstance(general_recap, str) or not general_recap.strip():
-        raise ValueError('Expected a nonempty general recap.')
-
-    by_label = recap['stakeholder_recaps']
-    if not isinstance(by_label, dict) or len(by_label) != len(stakeholders):
-        raise ValueError('Expected one recap per stakeholder.')
-    by_stakeholder = {}
-    for stakeholder_id, stakeholder in stakeholders.items():
-        label = stakeholder['name']
-        summary = by_label.get(label)
-        if not isinstance(summary, str) or not summary.strip():
-            raise ValueError(f'Expected a nonempty recap for {label!r}.')
-        by_stakeholder[stakeholder_id] = {'role': label, 'recap': summary.strip()}
-
-    return {'stakeholder_recaps': by_stakeholder, 'general_recap': general_recap.strip()}
+    return run_moderator(
+        moderator_prompts, factors, scenario, structure.responses,
+        model, model_kwargs, usage_monitor, {'agents': responses}, on_failed,
+    )
 
 
 def process_responses(agents, usage_monitor, on_failed=None):
@@ -148,16 +90,6 @@ def process_responses(agents, usage_monitor, on_failed=None):
         }
 
     return agent_responses
-
-
-def decode_response_object(pairs):
-    entry = {}
-    for field, value in pairs:
-        if field in entry:
-            raise ValueError(f'Repeated field {field!r}.')
-        entry[field] = value
-
-    return entry
 
 
 def parse_consequences(response):

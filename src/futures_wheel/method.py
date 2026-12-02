@@ -5,6 +5,7 @@ from pathlib import Path
 from plurals.agent import Agent
 from plurals.deliberation import Ensemble
 
+from moderator import load_moderator_prompts, run_moderator
 from scripts.usage_monitor import AgentUsageCallback
 from scripts.utils import load_prompts
 
@@ -18,6 +19,12 @@ EXPECTED_FIELDS = {
 
 def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monitor, on_round_completed=None, on_round_failed=None):
     prompts = load_prompts(Path(__file__).with_name('prompts.json'))
+    moderator_prompts = load_moderator_prompts('futures_wheel')
+    
+    model_kwargs = {'reasoning_effort': reasoning_effort}
+    if temperature is not None:
+        model_kwargs['temperature'] = temperature
+
     responses = {}
 
     for round_number in range(1, 4):
@@ -26,7 +33,7 @@ def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monit
 
         agents = run_round(
             factors['stakeholders'], stakeholder_prompts,
-            model, reasoning_effort, temperature,
+            model, model_kwargs,
             usage_monitor, round_number,
         )
 
@@ -77,23 +84,44 @@ def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monit
 
         responses = round_responses
         generated = {
-            'status': 'complete' if round_number == 3 else 'incomplete',
+            'status': 'incomplete',
             'completed_round': round_number,
             'agents': responses,
         }
         usage_monitor.wait_for_callbacks()
         usage_monitor.print_summary(round_number=round_number)
-        if round_number < 3 and on_round_completed is not None:
+        if on_round_completed is not None:
             on_round_completed(generated)
 
-    return generated
+    print(f'\n  ROUNDS COMPLETED')
+
+    scenario = '\n'.join([prompts['scenario_heading'], factors['scenario_name'], factors['scenario']])
+    wheel_texts = [
+        format_wheel(responses[stakeholder_id]['consequences'])
+        for stakeholder_id in factors['stakeholders']
+    ]
+    return run_moderator(
+        moderator_prompts, factors, scenario, wheel_texts,
+        model, model_kwargs, usage_monitor, generated, on_round_failed,
+    )
 
 
-def run_round(stakeholders, prompts, model, reasoning_effort, temperature, usage_monitor, round_number):
-    model_kwargs = {'reasoning_effort': reasoning_effort}
-    if temperature is not None:
-        model_kwargs['temperature'] = temperature
+def format_wheel(consequences):
+    lines = []
+    for first in consequences.values():
+        lines.append(f"{first['id']} First-order implication: {first['text']}")
+        for second in first['next_order'].values():
+            second_path = f"{first['id']}.{second['id']}"
+            lines.append(f"  {second_path} Second-order implication: {second['text']}")
+            for consequence in second['next_order'].values():
+                consequence_path = f"{second_path}.{consequence['id']}"
+                lines.append(f"    {consequence_path} Systemic consequence: {consequence['systemic-consequence']}")
+                lines.append(f"    {consequence_path} Significant impact: {consequence['significant-impact']}")
+    
+    return '\n'.join(lines)
 
+
+def run_round(stakeholders, prompts, model, model_kwargs, usage_monitor, round_number):
     agents = {}
     for stakeholder_id, stakeholder in stakeholders.items():
         callback = AgentUsageCallback(usage_monitor, stakeholder_id, round_number)
@@ -111,6 +139,7 @@ def run_round(stakeholders, prompts, model, reasoning_effort, temperature, usage
 
     structure = Ensemble(agents=list(agents.values()))
     usage_monitor.expect_round(round_number)
+    print(f'    Generating with {len(stakeholders)} stakeholder agents...')
     structure.process()
 
     return agents
