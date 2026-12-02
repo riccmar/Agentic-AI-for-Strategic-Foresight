@@ -88,7 +88,7 @@ def run_generation(taskname, task, factors, savename):
     model = task['model']
     reasoning_effort = task['reasoning_effort']
     temperature = task.get('temperature')
-    print(f"  Running '{method}' with {len(factors['stakeholders'])} stakeholder agents")
+    print(f"  Running '{method}' method")
 
     metadata = {
         'task': taskname,
@@ -124,6 +124,8 @@ def run_generation(taskname, task, factors, savename):
             },
             'usage': usage_monitor.summary(),
         }
+        if 'moderator' in generated:
+            result['moderator'] = {**generated['moderator'], 'usage': usage_monitor.summary('moderator')}
         save_responses(result, savename)
         return result
 

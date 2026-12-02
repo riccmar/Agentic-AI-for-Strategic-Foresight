@@ -57,6 +57,11 @@ class UsageMonitor:
         with self.condition:
             self.expected_callbacks.update((agent_id, round_number) for agent_id in self.agent_ids)
 
+    def expect_request(self, agent_id, round_number=None):
+        with self.condition:
+            self.agent_ids.add(agent_id)
+            self.expected_callbacks.add((agent_id, round_number))
+
     def record_success(self, agent_id, kwargs, response, start_time, end_time, round_number=None):
         self._record(agent_id, 'success', kwargs, response, start_time, end_time, round_number)
 
