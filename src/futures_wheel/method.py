@@ -1,4 +1,5 @@
 import json
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -93,7 +94,7 @@ def run_futures_wheel(factors, model, reasoning_effort, temperature, usage_monit
         if on_round_completed is not None:
             on_round_completed(generated)
 
-    print(f'\n  ROUNDS COMPLETED')
+    print(f'  ROUNDS COMPLETED')
 
     scenario = '\n'.join([prompts['scenario_heading'], factors['scenario_name'], factors['scenario']])
     wheel_texts = [
@@ -310,7 +311,7 @@ def parse_third_order(response, second_order):
 
 
 def response_line_error(response, line_number, message):
-    raw_line = response.splitlines()[line_number - 1]
+    raw_line = re.split(r'\r\n|\r|\n', response)[line_number - 1]
     return ValueError(f'Line {line_number}: {message}\nRaw line: {raw_line}')
 
 
@@ -335,25 +336,39 @@ def decode_response_object(pairs):
     return consequence
 
 
+def iter_response_objects(response):
+    # Each entry starts on a new line, but the object itself may span several.
+    response = response.replace('\r\n', '\n').replace('\r', '\n')
+    decoder = json.JSONDecoder(object_pairs_hook=decode_response_object)
+    next_token = re.compile(r'[^ \t\n]')
+    end = 0
+    line_number = 1
+    while match := next_token.search(response, end):
+        start = match.start()
+        line_breaks = response.count('\n', end, start)
+        if end and line_breaks == 0:
+            raise response_line_error(response, line_number, 'Expected a newline after the JSON object.')
+        line_number += line_breaks
+
+        try:
+            consequence, end = decoder.raw_decode(response, start)
+        except json.JSONDecodeError as error:
+            raise response_line_error(
+                response, error.lineno, f'Invalid JSON at column {error.colno}: {error.msg}.',
+            ) from error
+        except ValueError as error:
+            raise response_line_error(response, line_number, str(error)) from error
+
+        yield line_number, consequence
+        line_number += response.count('\n', start, end)
+
+
 def parse_jsonl(response, expected_fields, id_field, text_fields, consecutive_ids=True):
     if not isinstance(response, str):
         raise ValueError(f'Expected a JSONL string; received {type(response).__name__}.')
 
     entries = []
-    for line_number, line in enumerate(response.splitlines(), start=1):
-        if not line.strip():
-            continue
-
-        try:
-            # Inspect every field before duplicate keys can overwrite each other.
-            consequence = json.loads(line, object_pairs_hook=decode_response_object)
-        except json.JSONDecodeError as error:
-            raise response_line_error(
-                response, line_number, f'Invalid JSON at column {error.colno}: {error.msg}.',
-            ) from error
-        except ValueError as error:
-            raise response_line_error(response, line_number, str(error)) from error
-
+    for line_number, consequence in iter_response_objects(response):
         if not isinstance(consequence, dict):
             raise response_line_error(
                 response, line_number, f'Expected a JSON object; received {type(consequence).__name__}.',
